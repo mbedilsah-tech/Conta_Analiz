@@ -481,3 +481,7 @@ table.kod-tab th, table.kod-tab td { text-align: left; padding: 5px 8px; border-
 table.kod-tab tr.sec td { background: var(--accent-soft); }
 .chip.linkbtn { text-decoration: none; color: var(--ink); border: 1px solid var(--line); padding: 3px 9px; border-radius: 99px; }
 .mmodul > .seg { flex-wrap: wrap; }
+
+/* v1.7 – yükle düğmesi (PWA) */
+.yukle-btn { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: var(--accent); color: #fff; border: 0; border-radius: 99px; padding: 10px 16px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; }
+.yukle-btn[hidden] { display: none; }

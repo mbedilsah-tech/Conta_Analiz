@@ -1,0 +1,19 @@
+{
+  "name": "Mühendislik Tasarım Yardımcısı",
+  "short_name": "Tasarım Yardımcısı",
+  "description": "Conta, malzeme ve kaplama, cıvata torku, tolerans ve sızdırmazlık için mühendislik yardımcısı.",
+  "lang": "tr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f4f1",
+  "theme_color": "#d9622b",
+  "categories": ["productivity", "utilities", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

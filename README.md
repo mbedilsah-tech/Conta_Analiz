@@ -53,6 +53,14 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v1.7 – Uygulama olarak kurma (PWA)
+Site artık yüklenebilir bir uygulama (PWA): kendi simgesiyle açılır, internetsiz de çalışır, siteye yapılan her güncelleme internet varken otomatik gelir.
+- **Android (Chrome):** https://mbedilsah-tech.github.io/Conta_Analiz/ → sağ alttaki “📲 Uygulamayı yükle” ya da ⋮ menü → “Uygulamayı yükle / Ana ekrana ekle”.
+- **Windows / Mac (Chrome veya Edge):** adres çubuğundaki yükle simgesi (⊕) veya menü → “Uygulamayı yükle”. Başlat menüsünde / masaüstünde ayrı pencere olarak açılır.
+- **iPhone (Safari):** Paylaş → “Ana Ekrana Ekle”.
+- **APK dosyası gerekirse:** https://www.pwabuilder.com/ adresine site adresini girip Android paketini indirin (aynı siteyi saran bir APK üretir).
+Not: Notlar, yorumlar ve eklenen tedarikçiler her cihazda o cihazın tarayıcısında ayrı saklanır.
+
 ## v1.6
 - **Daha fazla çelik (28):** DC01 (sac), 25CrMo4 (AISI 4130), 51CrV4 (6150), 100Cr6 (52100), 1.2344 (H13), 1.4401 (316), 1.4541 (321), 1.4016 (430), EN-GJL-250, EN-GJS-500-7. Yeni gruplar: Yay ve rulman çelikleri, Ferritik paslanmaz. Seçim düğmelerinde ve kart başlığında AISI/ASTM karşılığı yazıyor.
 - **Bükülebilirlik:** Her alüminyum ve çelik kartında 1–5 puan, minimum iç bükme yarıçapı (t cinsinden) ve not; her biri kaynaklı (United Aluminum tablosu, thyssenkrupp S235JR, SSAB S355J2+N, EN 10130 DC01, The Fabricator, Datsko–Yang). “Karşılaştır”da bükülebilirlik seçilebilir.
