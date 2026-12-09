@@ -39,7 +39,7 @@
     // Modüller
     modul: 'ana',
     mSekme: 'malz', mAile: 'al', alSeri: '6', mForm: 'dolu', mKap: '', celikGrup: 'yapi', alSec: '6082', celikSec: 'S355J2', alOzellik: 'Rp', celikOzellik: 'Rp',
-    y_gOrt: 'normal', y_bOrt: 'ic', y_ashIdx: 'kiris', y_sTip: '3.1', y_stSekil: 'cubuk', y_sMalz: 'S355J2',
+    y_gOrt: 'normal', y_dkMod: 'hedef', y_dkGeo: 'kutu', y_dkKap: 'esnek', y_bOrt: 'ic', y_ashIdx: 'kiris', y_sTip: '3.1', y_stSekil: 'cubuk', y_sMalz: 'S355J2',
     agSekil: 'levha', agA: 200, agB: 100, agT: 10, agD: 40, agL: 100, agEt: 3,
     kTaban: 'al', ist_iletken: false, ist_asinma: false, ist_disOrtam: false, ist_renk: false, ist_boyut: false, ist_ucuz: false,
     notMalz: '6082', notUrun: 'cubuk', notKap: 'eloksal', notMaske: true, notSonra: true, notTol: true, notKenar: true, notRohs: false, notDil2: 'tr',

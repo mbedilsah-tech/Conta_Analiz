@@ -1,7 +1,7 @@
 // Mühendislik Tasarım Yardımcısı – service worker
 // İnternet varsa her zaman güncel sürümü getirir (network-first), yoksa son kaydedilen kopyayı açar.
-const CACHE = 'mty-v2.1.0';
-const ONBELLEK = ['./', './index.html', './css/style.css', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', "./js/app.js","./js/as568.js","./js/calc.js","./js/cizim.js","./js/data.js","./js/dinamik.js","./js/egitim.js","./js/malzeme.js","./js/mform.js","./js/maile.js","./js/kodlar.js","./js/maile2.js","./js/uretim.js","./js/araclar.js","./js/moduller.js","./js/resim.js","./js/sizdirmazlik.js","./js/spec.js","./js/tolerans.js","./js/topluluk.js"];
+const CACHE = 'mty-v2.2.0';
+const ONBELLEK = ['./', './index.html', './css/style.css', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', "./js/app.js","./js/as568.js","./js/calc.js","./js/cizim.js","./js/data.js","./js/dinamik.js","./js/egitim.js","./js/malzeme.js","./js/mform.js","./js/maile.js","./js/kodlar.js","./js/maile2.js","./js/standartlar.js","./js/desikant.js","./js/uretim.js","./js/araclar.js","./js/moduller.js","./js/resim.js","./js/sizdirmazlik.js","./js/spec.js","./js/tolerans.js","./js/topluluk.js"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ONBELLEK)).then(() => self.skipWaiting()));

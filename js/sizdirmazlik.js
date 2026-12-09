@@ -19,7 +19,7 @@
     goreVent: { kisa: 'GORE Protective Vents', ad: 'GORE Protective Vents – ePTFE membran; kapalı muhafazada basıncı dengeler, yoğuşmayı azaltır, sıvı ve partikülü dışarıda tutar; IP67/IP68 (vidalı seride IP69K)', url: 'https://www.gore.com/node/34066' },
     goreYap: { kisa: 'GORE yapışkanlı vent', ad: 'GORE VE7/VE8/VE9 yapışkanlı vent: IP64–IP68, −40…+85 °C; test öncesi 24–72 saat bekleme önerisi', url: 'https://rstech.co.il/en/companies/gore/products/vent-oe-adhesive' },
     mil23377: { kisa: 'MIL-PRF-23377 astar', ad: 'MIL-PRF-23377 epoksi astar: kromat dönüşüm (MIL-DTL-5541) veya eloksal üzerine, MIL-PRF-85285 poliüretan son kat altında', url: 'https://industrial.sherwin-williams.com/emeai/gb/en/aerospace/catalog/product/products-by-industry.18126004/mil-prf-23377k-class-c2-2k-epoxy-primer.9542107.html' },
-    desic: { kisa: 'DESIC – Desikant Hesaplayıcı', ad: 'DESIC – Desikant Hesaplayıcı (utkubayram.com): ambalaj miktarı ve hedef neme göre canlı desikant hesabı, MIL-STD-2073 referanslı', url: DESIC }
+    desic: { kisa: 'DESIC – Desikant Hesaplayıcı', ad: 'DESIC – Desikant Hesaplayıcı, Utku Bayram (utkubayram.com): ambalaj miktarı ve hedef neme göre canlı desikant hesabı, MIL-STD-2073 referanslı. Bu uygulamadaki Desikant hesabı sekmesi ondan izinle uyarlandı.', url: DESIC }
   };
   if (g.DATA && g.DATA.REF) Object.assign(g.DATA.REF, REF);
 
@@ -164,26 +164,7 @@
     </div>`;
   }
 
-  function desikant() {
-    const { refs } = U();
-    return `<div class="card sz-desic">
-      <div class="sz-desic-ic">
-        <div class="sz-desic-ikon">🧂</div>
-        <div><h3>Desikant (nem alıcı) hesabı</h3>
-          <p>Kapalı kutu veya ambalaj içinde kalan nem, sıcaklık düştüğünde yoğuşur ve korozyon, kısa devre, buğulanma yapar. Desikant torbası bu nemi emer. Gereken miktar; kutu / ambalaj hacmine, ambalaj malzemesinin nem geçirgenliğine, hedef bağıl neme ve saklama süresine bağlıdır.</p>
-          <p>Hesap için ayrı bir araç kullanıyoruz: <b>DESIC – Desikant Hesaplayıcı</b>. Ambalaj miktarı ve hedef neme göre canlı hesap yapar ve MIL-STD-2073’e dayanır.</p>
-          <a class="sz-buton" href="${DESIC}" target="_blank" rel="noopener">DESIC hesaplayıcıyı aç ↗</a>
-          <p class="small mt">Harici bir sitedir (utkubayram.com); hesap sonuçları o araca aittir.</p>
-        </div>
-      </div>
-      <ul class="liste mt">
-        <li>Desikantı kutuyu kapatmadan hemen önce, ambalajından çıkarıp koyun; açık havada beklerse nemi doldurur.</li>
-        <li>Kutu tamamen sızdırmazsa desikant uzun süre dayanır; membranlı vent varsa nem alışverişi sürer, desikant daha çabuk dolar.</li>
-        <li>Nem gösterge kartı ile desikantın doyup doymadığını kontrol edebilirsiniz.</li>
-      </ul>
-      ${refs([['desic', 'Desikant hesaplayıcı.']])}
-    </div>`;
-  }
+  function desikant() { return g.DESIK ? g.DESIK.html() : ''; }
 
   const TEDARIK = {
     turkiye: [
@@ -224,6 +205,7 @@
     if (!yap && $('#modulAlan .szmodul')) {
       if (s.szSekme === 'urun') { const el = $('#szUrunList'); if (el) { el.innerHTML = urunListe(s); syncControls(); } }
       if (s.szSekme === 'ip') { const el = $('#szIcerik'); if (el) { el.innerHTML = ip(s); syncControls(); } }
+      if (s.szSekme === 'desikant' && g.DESIK) g.DESIK.guncelle();
       return;
     }
     const sek = s.szSekme || 'genel';
@@ -234,6 +216,7 @@
       <div id="szIcerik" class="mt">${icerik}</div>
     </div>`;
     syncControls();
+    if (sek === 'desikant' && g.DESIK) g.DESIK.guncelle();
     const ac = $('#szEkleAc');
     if (ac) ac.addEventListener('click', () => {
       const el = $('#szForm');

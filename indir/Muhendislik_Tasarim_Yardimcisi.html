@@ -576,6 +576,23 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
 .iso-harf { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 8px; color: #fff; font-weight: 800; font-size: 20px; margin-right: 10px; }
 @media (max-width: 600px) { .sekmeler { grid-template-columns: repeat(2, 1fr); } .sekmeler em { display: none; } .bul-sat { grid-template-columns: 28px 1fr auto; } .bul-sat > div:last-child { grid-column: 2 / 4; } }
 
+/* v2.2 – desikant hesaplayıcı */
+.birimli { display: flex; align-items: stretch; }
+.birimli input { flex: 1; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.birimli span { display: grid; place-items: center; padding: 0 9px; border: 1px solid var(--line); border-left: 0; border-radius: 0 8px 8px 0; background: #f4f5f2; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+label small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.dk-no { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 1px 6px; margin-right: 6px; }
+.dk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+.dk-sol { min-width: 0; }
+.dk-grid .row4 { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.dk-grid label { min-width: 0; }
+.dk-sonuc { position: sticky; top: 90px; }
+.dk-kicker { font-size: 11.5px; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.dk-buyuk { font-size: 44px; font-weight: 800; line-height: 1.1; color: var(--accent); }
+.dk-buyuk span { font-size: 18px; font-weight: 600; color: var(--ink); }
+.dk-torba { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); }
+@media (max-width: 800px) { .dk-grid { grid-template-columns: 1fr; } .dk-sonuc { position: static; } }
+
 </style>
 </head>
 <body>
@@ -584,7 +601,7 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
       <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg>
       <div>
         <h1>Mühendislik Tasarım Yardımcısı</h1>
-        <span class="sub" id="altBaslik">Conta · Malzeme ve kaplama · Cıvata ve tork · Tolerans · Sızdırmazlık · v2.1</span>
+        <span class="sub" id="altBaslik">Conta · Malzeme ve kaplama · Cıvata ve tork · Tolerans · Sızdırmazlık · v2.2</span>
       </div>
     </div>
     <div class="topright"><button class="gear anabtn" data-modul-git="ana">⌂ Ana menü</button><div class="seg modsec" data-bind="arayuz"><button data-v="kolay">Kolay mod</button><button data-v="uzman">Uzman mod</button></div><div class="ozet" id="ozet"></div><button class="gear" id="ayarAc" title="Ayarlar">⚙ Ayarlar</button></div>
@@ -3333,6 +3350,165 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
   });
 
   if (g.DATA) Object.assign(g.DATA.REF, V.REF2);
+})(window);
+
+</script>
+  <script>
+// Conta Analiz – v2.2 Malzeme tanımında kullanılan standartlar (EN 573-3 gibi):
+// her malzeme için "hangi standart ne işe yarar" tablosu + standart zincirli uzun resim notu.
+(function (g) {
+  const V = g.MVERI, MF = g.MFORM;
+  const U = () => window.UI;
+  const ara = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+
+  // Ortak standart sözlüğü: [kod, ne işe yarar]
+  const S = {
+    'EN 573-1': 'Alüminyum – sayısal gösterim sistemi (ör. EN AW-6061). “AW” = dövme (wrought) ürün.',
+    'EN 573-2': 'Alüminyum – kimyasal sembollü gösterim (ör. EN AW-AlMg1SiCu).',
+    'EN 573-3': 'Alüminyum – kimyasal bileşim sınırları (hangi elementten yüzde kaç). Sertifikadaki analiz bununla karşılaştırılır.',
+    'EN 573-5': 'Alüminyum – dövme ürünlerin kodlanması (ürün şekline göre).',
+    'EN 515': 'Alüminyum – temper (ısıl işlem / pekleştirme durumu) gösterimleri: O, H14, H32, T4, T6, T651, T73…',
+    'EN 485-1': 'Al levha, şerit, plaka – teknik muayene ve teslim şartları.',
+    'EN 485-2': 'Al levha, şerit, plaka – mekanik özellikler (Rm, Rp0,2, A, büküm yarıçapı) kalınlığa göre.',
+    'EN 485-3': 'Al sıcak haddelenmiş plaka – ölçü ve şekil toleransları.',
+    'EN 485-4': 'Al soğuk haddelenmiş levha/şerit – ölçü ve şekil toleransları.',
+    'EN 755-1': 'Al ekstrüzyon çubuk, boru, profil – teknik teslim şartları.',
+    'EN 755-2': 'Al ekstrüzyon çubuk, boru, profil – mekanik özellikler.',
+    'EN 755-3': 'Al ekstrüzyon yuvarlak çubuk – ölçü toleransları.',
+    'EN 755-9': 'Al ekstrüzyon profil – ölçü ve şekil toleransları.',
+    'EN 754-2': 'Al soğuk çekme çubuk ve boru – mekanik özellikler.',
+    'EN 1780-1': 'Al döküm – sayısal gösterim (EN AC-42100, “AC” = döküm).',
+    'EN 1706': 'Al döküm – bileşim ve mekanik özellikler (kum, kokil, basınçlı döküm).',
+    'ISO 209': 'Alüminyum – kimyasal bileşim (ISO karşılığı).',
+    'ISO 6361-2': 'Al levha ve plaka – mekanik özellikler (ISO karşılığı).',
+    'EN 10027-1': 'Çelik – isimle gösterim (S355J2, 42CrMo4, X5CrNi18-10).',
+    'EN 10027-2': 'Çelik – sayı ile gösterim / malzeme numarası (1.0577, 1.7225, 1.4301).',
+    'EN 10020': 'Çelik sınıflandırması (alaşımsız, paslanmaz, diğer alaşımlı).',
+    'EN 10021': 'Çelik ürünleri – genel teknik teslim şartları.',
+    'EN 10025-1': 'Sıcak haddelenmiş yapı çelikleri – genel teslim şartları.',
+    'EN 10025-2': 'Alaşımsız yapı çelikleri (S235, S275, S355) – bileşim ve mekanik özellikler.',
+    'EN ISO 683-1': 'Islah çelikleri, alaşımsız (C45…) – bileşim ve özellikler.',
+    'EN ISO 683-2': 'Islah çelikleri, alaşımlı (42CrMo4, 34CrNiMo6…).',
+    'EN ISO 683-3': 'Sementasyon çelikleri (16MnCr5…).',
+    'EN ISO 683-4': 'Otomat çelikleri (11SMnPb30…).',
+    'EN ISO 683-14': 'Yay çelikleri (51CrV4…).',
+    'EN ISO 683-17': 'Rulman çelikleri (100Cr6).',
+    'EN ISO 4957': 'Takım çelikleri (1.2379, 1.2344…).',
+    'EN 10130': 'Soğuk haddelenmiş yumuşak çelik yassı ürünler (DC01…).',
+    'EN 10088-1': 'Paslanmaz çelikler – bileşim listesi ve fiziksel özellikler.',
+    'EN 10088-2': 'Paslanmaz – levha ve şerit, genel amaçlı: mekanik özellikler.',
+    'EN 10088-3': 'Paslanmaz – çubuk, tel, profil: mekanik özellikler.',
+    'EN 1561': 'Lamel grafitli dökme demir (EN-GJL).',
+    'EN 1563': 'Küresel grafitli dökme demir (EN-GJS).',
+    'EN 10060': 'Sıcak haddelenmiş yuvarlak çubuk – ölçü ve toleranslar.',
+    'EN 10058': 'Sıcak haddelenmiş lama – ölçü ve toleranslar.',
+    'EN 10029': 'Sıcak haddelenmiş çelik levha (≥ 3 mm) – toleranslar.',
+    'EN 10051': 'Sıcak haddelenmiş şerit ve levha – toleranslar.',
+    'EN 10131': 'Soğuk haddelenmiş yassı çelik – toleranslar.',
+    'EN 10278': 'Parlak (soğuk çekilmiş / soyulmuş) çubuk – ölçü toleransları.',
+    'EN ISO 9445-2': 'Soğuk haddelenmiş paslanmaz levha/şerit – toleranslar.',
+    'EN ISO 18286': 'Sıcak haddelenmiş paslanmaz levha – toleranslar.',
+    'EN 1412': 'Bakır ve alaşımları – malzeme numarası sistemi (CW…, CC…).',
+    'EN 1173': 'Bakır – temper gösterimi (R… çekme dayanımı, H… sertlik).',
+    'EN 1652': 'Bakır alaşımı levha, şerit.',
+    'EN 12163': 'Bakır alaşımı genel amaçlı çubuk.',
+    'EN 12164': 'Bakır alaşımı otomat (talaşlı işleme) çubuğu.',
+    'EN 12167': 'Bakır alaşımı profil ve dikdörtgen çubuk.',
+    'EN 1982': 'Bakır alaşımı dökümler (CC…).',
+    'EN 1754': 'Magnezyum – anot, ingot ve döküm: gösterim sistemi (EN-MC…).',
+    'EN 1753': 'Magnezyum döküm alaşımları – bileşim ve özellikler.',
+    'ASTM B275': 'Demir dışı metallerin kodlanması (magnezyum AZ31B, AZ91D gibi adlar).',
+    'ASTM B265': 'Titanyum sac, şerit, levha.',
+    'ASTM B348': 'Titanyum çubuk ve kütük.',
+    'ASTM F136': 'Ti-6Al-4V ELI (Grade 23) – implant kalitesi.',
+    'DIN 17851': 'Titanyum alaşımları – bileşim (3.7165 gibi numaralar).',
+    'ISO 5832-3': 'Ti-6Al-4V – cerrahi implant malzemesi (ISO).',
+    'ISO 1043-1': 'Plastik – kısaltmalar (PA, POM, PEEK…).',
+    'ISO 1043-2': 'Plastik – dolgu ve takviye kısaltmaları (GF30 = %30 cam elyaf, CF = karbon elyaf).',
+    'EN 15860': 'Termoplastik yarı mamul (levha, çubuk, boru) – şartlar.',
+    'ISO 527-2': 'Plastik – çekme deneyi.',
+    'ISO 527-4': 'Kompozit (izotropik/ortotropik) – çekme deneyi.',
+    'ISO 14125': 'Elyaf takviyeli plastik – eğilme deneyi.',
+    'ASTM D3039': 'Polimer matrisli kompozit – çekme deneyi.',
+    'EN ISO 6892-1': 'Metaller – oda sıcaklığında çekme deneyi (Rm, Rp0,2, A).',
+    'EN ISO 6506-1': 'Brinell sertlik deneyi (HBW).',
+    'EN ISO 148-1': 'Charpy çentik darbe deneyi (J).',
+    'EN 10204': 'Muayene belgeleri: 2.2, 3.1, 3.2 (malzeme sertifikası).'
+  };
+
+  function liste(m, al, form) {
+    const a = al ? 'al' : g.aileOf(m);
+    const L = [];
+    const ek = (grup, kodlar) => kodlar.forEach(k => S[k] && L.push([grup, k, S[k]]));
+    const f = form || 'dolu';
+    if (a === 'al') {
+      ek('Malzeme adı', ['EN 573-1', 'EN 573-2']); ek('Kimyasal bileşim', ['EN 573-3']); ek('Temper', ['EN 515']);
+      if (f === 'profil') ek('Ürün (profil / çubuk)', ['EN 755-1', 'EN 755-2', 'EN 755-9']);
+      else if (f === 'buk') ek('Ürün (levha / sac)', ['EN 485-1', 'EN 485-2', 'EN 485-4']);
+      else ek('Ürün (plaka / çubuk)', ['EN 485-1', 'EN 485-2', 'EN 485-3', 'EN 755-2', 'EN 755-3', 'EN 754-2']);
+      ek('ISO karşılığı', ['ISO 209', 'ISO 6361-2']);
+    } else if (a === 'dokumal') { ek('Malzeme adı', ['EN 1780-1']); ek('Bileşim ve özellik', ['EN 1706']); ek('Temper', ['EN 515']); }
+    else if (a === 'celik') {
+      ek('Malzeme adı', ['EN 10027-1', 'EN 10027-2', 'EN 10020']);
+      const adaylar = Object.keys(S).filter(k => /^EN (10025-2|ISO 683-\d+|ISO 4957|10130|1561|1563)$/.test(k));
+      const esles = txt => adaylar.filter(k => new RegExp(k.replace('EN ', '') + '(?!\\d)').test(txt));
+      let bul = esles(m.std || '');
+      if (!bul.length) bul = esles(((MF.CE_FORM[m.kod] || {})[f] || []).join(' '));
+      ek('Bileşim ve özellik', bul.length ? bul : ['EN 10025-2']);
+      ek('Teslim şartları', ['EN 10021']);
+      if (m.gid !== 'dokme') ek('Ölçü toleransı', f === 'buk' ? ['EN 10029', 'EN 10051', 'EN 10131'] : ['EN 10060', 'EN 10058', 'EN 10278']);
+    } else if (a === 'paslanmaz') {
+      ek('Malzeme adı', ['EN 10027-1', 'EN 10027-2']); ek('Bileşim', ['EN 10088-1']);
+      ek('Ürün', f === 'buk' ? ['EN 10088-2'] : ['EN 10088-3']);
+      ek('Ölçü toleransı', f === 'buk' ? ['EN ISO 9445-2', 'EN ISO 18286'] : ['EN 10060', 'EN 10278']);
+    } else if (a === 'bakir') {
+      ek('Malzeme adı', ['EN 1412']); ek('Temper', m.gid === 'bronz' && /CuSn12/.test(m.kod) ? [] : ['EN 1173']);
+      ek('Ürün', /CuSn12/.test(m.kod) ? ['EN 1982'] : f === 'buk' ? ['EN 1652'] : m.kod === 'CuZn39Pb3' ? ['EN 12164'] : f === 'profil' ? ['EN 12167'] : ['EN 12163']);
+    } else if (a === 'magnezyum') { ek('Malzeme adı', ['EN 1754', 'ASTM B275']); ek('Ürün / döküm', ['EN 1753']); }
+    else if (a === 'titanyum') { ek('Bileşim', ['DIN 17851']); ek('Ürün', f === 'buk' ? ['ASTM B265'] : ['ASTM B348']); if (m.kod === 'Ti Grade 23') ek('İmplant kalitesi', ['ASTM F136', 'ISO 5832-3']); }
+    else if (a === 'plastik') { ek('Kısaltma', /GF/.test(m.kod) ? ['ISO 1043-1', 'ISO 1043-2'] : ['ISO 1043-1']); ek('Yarı mamul', ['EN 15860']); ek('Deney', ['ISO 527-2']); }
+    else if (a === 'kompozit') { ek('Kısaltma', ['ISO 1043-2']); ek('Deney', ['ISO 527-4', 'ASTM D3039', 'ISO 14125']); }
+    if (!['plastik', 'kompozit'].includes(a)) ek('Deney', ['EN ISO 6892-1', 'EN ISO 6506-1']);
+    if (a === 'celik' && /J2|J0|K2/.test(m.kod)) ek('Deney', ['EN ISO 148-1']);
+    if (!['plastik', 'kompozit'].includes(a)) ek('Sertifika', ['EN 10204']);
+    return L;
+  }
+
+  function uzunNot(m, al, form, en) {
+    const a = al ? 'al' : g.aileOf(m);
+    const f = form || 'dolu';
+    const tem = al ? (m.temper || '').split(' ')[0] : '';
+    if (a === 'al') {
+      const urun = f === 'profil' ? 'EN 755-2, EN 755-9' : f === 'buk' ? 'EN 485-2, EN 485-4' : 'EN 485-2 / EN 755-2';
+      return en ? `MATERIAL: EN AW-${m.kod}-${tem} (COMPOSITION PER EN 573-3, TEMPER PER EN 515), PRODUCT PER ${urun}. INSPECTION CERTIFICATE EN 10204 3.1.`
+        : `MALZEME: EN AW-${m.kod}-${tem} (BİLEŞİM EN 573-3, TEMPER EN 515), ÜRÜN ${urun}. MALZEME SERTİFİKASI EN 10204 3.1.`;
+    }
+    const L = liste(m, al, form).filter(([gr]) => !/Deney|Sertifika|Malzeme adı/.test(gr)).map(x => x[1]);
+    const kod = a === 'paslanmaz' || a === 'celik' ? `${m.kod}${m.wnr && m.wnr !== m.kod ? ' (' + m.wnr + ')' : ''}` : m.kod;
+    const sert = ['plastik', 'kompozit'].includes(a) ? '' : (en ? ' INSPECTION CERTIFICATE EN 10204 3.1.' : ' MALZEME SERTİFİKASI EN 10204 3.1.');
+    return en ? `MATERIAL: ${kod} PER ${[...new Set(L)].join(', ')}.${sert}` : `MALZEME: ${kod} – ${[...new Set(L)].join(', ')}.${sert}`;
+  }
+
+  function blok(m, al, form) {
+    const { esc } = U();
+    const L = liste(m, al, form);
+    const tr = uzunNot(m, al, form, false), en = uzunNot(m, al, form, true);
+    return `<details class="ud mt" open><summary>📚 Malzeme tanımında kullanılan standartlar (EN 573-3 gibi) – ne işe yarar?</summary><div class="ud-ic">
+      <p class="small">Bir malzemeyi tam tanımlamak için birkaç standart birlikte kullanılır: <b>adı</b> (gösterim), <b>bileşimi</b>, <b>durumu</b> (temper / ısıl işlem), <b>ürün şekli</b> (levha, çubuk, profil) ve <b>toleransı</b>, <b>deney</b> yöntemi ve <b>sertifika</b>. Kod üzerine tıklayınca standardı arayabilirsiniz.</p>
+      <table class="kod-tum"><tr><th>Ne için</th><th>Standart</th><th>Ne işe yarar</th></tr>
+      ${L.map(([gr, k, d]) => `<tr><td>${esc(gr)}</td><td><a href="${ara(k + ' standard')}" target="_blank" rel="noopener"><b>${esc(k)}</b></a></td><td>${esc(d)}</td></tr>`).join('')}</table>
+      <p class="small mt"><b>Standart zinciriyle uzun malzeme notu:</b></p>
+      <pre class="notbox kisa" id="stdNotTr">${esc(tr)}</pre><pre class="notbox kisa small" id="stdNotEn">${esc(en)}</pre>
+      <div><button class="mini" data-kopya="stdNotTr">Kopyala</button> <button class="mini" data-kopya="stdNotEn">İngilizcesini kopyala</button></div>
+      <p class="small">Standart yılını (ör. EN 573-3:2019) resimde belirtmek isterseniz güncel baskıyı tedarikçinin sertifikasından kontrol edin.</p>
+    </div></details>`;
+  }
+
+  if (g.KODLAR) {
+    const eski = g.KODLAR.kodTablo;
+    g.KODLAR.kodTablo = function (m, al, form, kap) { return eski(m, al, form, kap) + blok(m, al, form); };
+  }
+  g.STANDART = { S, liste, uzunNot, blok };
 })(window);
 
 </script>
@@ -6174,7 +6350,7 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
     goreVent: { kisa: 'GORE Protective Vents', ad: 'GORE Protective Vents – ePTFE membran; kapalı muhafazada basıncı dengeler, yoğuşmayı azaltır, sıvı ve partikülü dışarıda tutar; IP67/IP68 (vidalı seride IP69K)', url: 'https://www.gore.com/node/34066' },
     goreYap: { kisa: 'GORE yapışkanlı vent', ad: 'GORE VE7/VE8/VE9 yapışkanlı vent: IP64–IP68, −40…+85 °C; test öncesi 24–72 saat bekleme önerisi', url: 'https://rstech.co.il/en/companies/gore/products/vent-oe-adhesive' },
     mil23377: { kisa: 'MIL-PRF-23377 astar', ad: 'MIL-PRF-23377 epoksi astar: kromat dönüşüm (MIL-DTL-5541) veya eloksal üzerine, MIL-PRF-85285 poliüretan son kat altında', url: 'https://industrial.sherwin-williams.com/emeai/gb/en/aerospace/catalog/product/products-by-industry.18126004/mil-prf-23377k-class-c2-2k-epoxy-primer.9542107.html' },
-    desic: { kisa: 'DESIC – Desikant Hesaplayıcı', ad: 'DESIC – Desikant Hesaplayıcı (utkubayram.com): ambalaj miktarı ve hedef neme göre canlı desikant hesabı, MIL-STD-2073 referanslı', url: DESIC }
+    desic: { kisa: 'DESIC – Desikant Hesaplayıcı', ad: 'DESIC – Desikant Hesaplayıcı, Utku Bayram (utkubayram.com): ambalaj miktarı ve hedef neme göre canlı desikant hesabı, MIL-STD-2073 referanslı. Bu uygulamadaki Desikant hesabı sekmesi ondan izinle uyarlandı.', url: DESIC }
   };
   if (g.DATA && g.DATA.REF) Object.assign(g.DATA.REF, REF);
 
@@ -6319,26 +6495,7 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
     </div>`;
   }
 
-  function desikant() {
-    const { refs } = U();
-    return `<div class="card sz-desic">
-      <div class="sz-desic-ic">
-        <div class="sz-desic-ikon">🧂</div>
-        <div><h3>Desikant (nem alıcı) hesabı</h3>
-          <p>Kapalı kutu veya ambalaj içinde kalan nem, sıcaklık düştüğünde yoğuşur ve korozyon, kısa devre, buğulanma yapar. Desikant torbası bu nemi emer. Gereken miktar; kutu / ambalaj hacmine, ambalaj malzemesinin nem geçirgenliğine, hedef bağıl neme ve saklama süresine bağlıdır.</p>
-          <p>Hesap için ayrı bir araç kullanıyoruz: <b>DESIC – Desikant Hesaplayıcı</b>. Ambalaj miktarı ve hedef neme göre canlı hesap yapar ve MIL-STD-2073’e dayanır.</p>
-          <a class="sz-buton" href="${DESIC}" target="_blank" rel="noopener">DESIC hesaplayıcıyı aç ↗</a>
-          <p class="small mt">Harici bir sitedir (utkubayram.com); hesap sonuçları o araca aittir.</p>
-        </div>
-      </div>
-      <ul class="liste mt">
-        <li>Desikantı kutuyu kapatmadan hemen önce, ambalajından çıkarıp koyun; açık havada beklerse nemi doldurur.</li>
-        <li>Kutu tamamen sızdırmazsa desikant uzun süre dayanır; membranlı vent varsa nem alışverişi sürer, desikant daha çabuk dolar.</li>
-        <li>Nem gösterge kartı ile desikantın doyup doymadığını kontrol edebilirsiniz.</li>
-      </ul>
-      ${refs([['desic', 'Desikant hesaplayıcı.']])}
-    </div>`;
-  }
+  function desikant() { return g.DESIK ? g.DESIK.html() : ''; }
 
   const TEDARIK = {
     turkiye: [
@@ -6379,6 +6536,7 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
     if (!yap && $('#modulAlan .szmodul')) {
       if (s.szSekme === 'urun') { const el = $('#szUrunList'); if (el) { el.innerHTML = urunListe(s); syncControls(); } }
       if (s.szSekme === 'ip') { const el = $('#szIcerik'); if (el) { el.innerHTML = ip(s); syncControls(); } }
+      if (s.szSekme === 'desikant' && g.DESIK) g.DESIK.guncelle();
       return;
     }
     const sek = s.szSekme || 'genel';
@@ -6389,6 +6547,7 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
       <div id="szIcerik" class="mt">${icerik}</div>
     </div>`;
     syncControls();
+    if (sek === 'desikant' && g.DESIK) g.DESIK.guncelle();
     const ac = $('#szEkleAc');
     if (ac) ac.addEventListener('click', () => {
       const el = $('#szForm');
@@ -6412,6 +6571,148 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
   }
 
   g.SZ = { render, URUN };
+})(window);
+
+</script>
+  <script>
+// Conta Analiz – v2.2 Desikant (nem alıcı) hesaplayıcı – internetsiz çalışır.
+// Utku Bayram'ın DESIC aracından (utkubayram.com/desic) izinle uyarlanmıştır.
+// İki yöntem: (1) Hedef nem ve süre – mühendislik tahmini; (2) Askerî ambalaj – MIL-STD-2073-1 Method 50, Formül I / II.
+(function (g) {
+  const U = () => window.UI;
+  const ara = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  Object.assign(g.DATA.REF, {
+    desicUtku: { kisa: 'DESIC (Utku Bayram)', ad: 'DESIC – Desikant Hesaplayıcı, Utku Bayram (utkubayram.com/desic). Bu sayfadaki hedef nem modeli ve ünite karşılaştırması o araçtan izinle uyarlanmıştır.', url: 'https://utkubayram.com/desic/' },
+    mil2073d: { kisa: 'MIL-STD-2073-1E §5.2.3.7', ad: 'MIL-STD-2073-1E (Change 4) §5.2.3.7 Method 50 – desikant miktarı. Formül I (rijit metal dışı kap): U = C·A + X1·D1 + X2·D2 + X3·D3 + X4·D4, C = 0,011 (in²) veya 1,6 (ft²). Formül II (rijit metal kap): U = K·V + ΣX·D, K = 0,0007 (in³) veya 1,2 (ft³). X1 = 8 selülozik (ahşap, kâğıt, karton), X2 = 3,6 bağlı lif, X3 = 2,0 cam elyaf, X4 = 0,5 sentetik köpük ve kauçuk; D = dolgu ağırlığı (lb).', url: 'https://s3vi.ndc.nasa.gov/ssri-kb/static/resources/MIL-STD-2073_1E_CHG-4.pdf#page=39' },
+    milD3464: { kisa: 'MIL-D-3464E', ad: 'MIL-D-3464E – Desikant (kurutucu) torbaları: 1 ünite = 25 °C’de %20 RH’de en az 3 g, %40 RH’de en az 6 g su tutan miktar. Tip I genel, Tip II toz istenmeyen yerler, Tip III sıcak suya dayanıklı. Ünite sabit bir ağırlık değildir (en çok 50 g).', url: 'https://www.impakcorporation.com/pdf/MIL-D-3464E-Standard.pdf' },
+    din55473: { kisa: 'DIN 55473', ad: 'DIN 55473 – Ambalaj kurutucu torbaları: 1 ünite = 23 °C ve %40 RH’de en az 6 g su. Miktar hesabı ayrı standartta (DIN 55474) yer alır.', url: 'https://www.dincertco.de/media/dincertco/dokumente_1/certification_schemes/2-pfg-c-0326_trockenmittelbeutel_en.pdf' },
+    vaisala: { kisa: 'Vaisala – mutlak nem', ad: 'Vaisala nem hesap formülleri: doymuş buhar basıncı pws = 6,112·exp(17,67·T/(T+243,5)) hPa; mutlak nem ρ = 216,7·(RH/100)·pws/(T+273,15) g/m³ (0–50 °C için).', url: 'https://docs.vaisala.com/api/khub/documents/hhUE6MYrGz0llIpyOhSYaA/content' }
+  });
+
+  const KAPASITE = { mil20: [3, 'MIL-D-3464 · 25 °C / %20 RH'], mil40: [6, 'MIL-D-3464 · 25 °C / %40 RH'], din40: [6, 'DIN 55473 · 23 °C / %40 RH'], ozel: [null, 'Üretici verisi (g su / ünite)'] };
+  const TORBA = [[1 / 6, '1/6'], [1 / 3, '1/3'], [1 / 2, '1/2'], [1, '1'], [2, '2'], [3, '3'], [4, '4'], [8, '8'], [16, '16']];
+  const X = [['dk_d1', 'Selülozik (ahşap, kâğıt, karton)', 8], ['dk_d2', 'Bağlı lif (kauçukla bağlı lifler)', 3.6], ['dk_d3', 'Cam elyaf', 2.0], ['dk_d4', 'Sentetik köpük ve kauçuk', 0.5]];
+  const VAR = { dk_L: 0.8, dk_W: 0.5, dk_H: 0.625, dk_D: 0.4, dk_A: 2, dk_V: 0.2, dk_Vu: 0, dk_T: 25, dk_gun: 180, dk_RH0: 70, dk_RHh: 40, dk_wvtr: 0.01, dk_malz: 0, dk_n: 0, dk_RHd: 70, dk_sf: 1.2, dk_kap: 6, dk_kuru: 33, dk_d1: 0, dk_d2: 0, dk_d3: 0, dk_d4: 0 };
+
+  const pws = T => 6.112 * Math.exp(17.67 * T / (T + 243.5));
+  const rho = (T, RH) => 216.7 * (RH / 100) * pws(T) / (T + 273.15);
+
+  function geometri(s) {
+    const geo = s.y_dkGeo || 'kutu';
+    let A, V;
+    if (geo === 'kutu') { const { dk_L: L, dk_W: W, dk_H: H } = s; A = 2 * (L * W + L * H + W * H); V = L * W * H; }
+    else if (geo === 'silindir') { const D = s.dk_D, H = s.dk_H; A = Math.PI * D * H + 2 * Math.PI * D * D / 4; V = Math.PI * D * D / 4 * H; }
+    else { A = s.dk_A; V = s.dk_V; }
+    return { A, V, Vh: Math.max(V - (s.dk_Vu || 0), 0) };
+  }
+
+  function html() {
+    const { esc, S, refs } = U(); const s = S();
+    Object.entries(VAR).forEach(([k, v]) => { if (s[k] === undefined) s[k] = v; });
+    const mod = s.y_dkMod || 'hedef', geo = s.y_dkGeo || 'kutu';
+    const n = (k, l, birim, ipucu = '') => `<label>${l}<div class="birimli"><input type="number" step="any" data-num="${k}" value="${s[k] ?? ''}"><span>${birim}</span></div>${ipucu ? `<small>${ipucu}</small>` : ''}</label>`;
+    const geoAlan = geo === 'kutu' ? n('dk_L', 'İç uzunluk', 'm') + n('dk_W', 'İç genişlik', 'm') + n('dk_H', 'İç yükseklik', 'm')
+      : geo === 'silindir' ? n('dk_D', 'İç çap', 'm') + n('dk_H', 'İç yükseklik', 'm')
+        : n('dk_A', 'Bariyer alanı', 'm²') + n('dk_V', 'İç hacim', 'm³');
+    return `<div class="card"><h3>🧂 Desikant (nem alıcı) hesabı</h3>
+        <p>Kapalı kutu veya ambalajın içindeki nemi sınırlamak için gereken desikant miktarını hesaplar. İnternetsiz çalışır.</p>
+        <div class="seg wrap" data-bind="y_dkMod"><button data-v="hedef">🧪 Hedef nem ve süre</button><button data-v="mil">🎖 Askerî ambalaj (MIL-STD-2073)</button></div>
+        <p class="small mt">${mod === 'hedef' ? 'Başlangıç havasındaki nem, ambalajdan zamanla geçen nem, sızıntı ve malzemelerden çıkan su toplanır; hedef nemde desikantın tutabileceği suya bölünür. Mühendislik tahminidir, MIL veya DIN uygunluk hesabı değildir.' : 'MIL-STD-2073-1 Method 50 (ısıyla kapatılmış, su buharı geçirmez ambalaj + desikant) için standarttaki en az desikant miktarı. Sözleşmede MIL-STD-2073 isteniyorsa bu sonucu kullanın.'}</p>
+      </div>
+      <div class="dk-grid"><div class="dk-sol">
+        <div class="card"><h3><span class="dk-no">01</span> Ambalaj</h3>
+          <div class="seg wrap small" data-bind="y_dkGeo"><button data-v="kutu">Dikdörtgen kutu</button><button data-v="silindir">Silindir</button><button data-v="elle">Alan ve hacmi elle gir</button></div>
+          <div class="row4 mt">${geoAlan}${n('dk_Vu', 'Ürünün kapladığı hacim', 'm³', 'Havaya açık boşlukları katmayın.')}</div>
+          ${mod === 'mil' ? `<p class="small mt">Kap türü:</p><div class="seg wrap small" data-bind="y_dkKap"><button data-v="esnek">Rijit metal dışı (torba, ahşap/karton sandık) – Formül I</button><button data-v="metal">Rijit metal kap – Formül II</button></div>` : ''}
+          <div id="dkGeo" class="kv mt"></div>
+        </div>
+        ${mod === 'hedef' ? `<div class="card"><h3><span class="dk-no">02</span> Nem koşulları</h3>
+          <div class="row4">${n('dk_T', 'Sabit sıcaklık', '°C', '0–50 °C')}${n('dk_gun', 'Koruma süresi', 'gün')}${n('dk_RH0', 'Başlangıç bağıl nem', '% RH', 'Kapatırken içerideki hava')}${n('dk_RHh', 'Hedef üst nem sınırı', '% RH')}</div></div>
+        <div class="card"><h3><span class="dk-no">03</span> Zamanla gelen nem</h3>
+          <div class="row4">${n('dk_wvtr', 'Ambalajın etkin WVTR', 'g/m²/gün', 'Su buharı geçirgenliği (üretici verisi)')}${n('dk_malz', 'Malzemelerden çıkan su', 'g', 'Ürün + dolgu, süre boyunca')}${n('dk_n', 'Günlük hava değişimi', '1/gün', 'Sızdırmaz kapta 0')}${n('dk_RHd', 'Dış ortam bağıl nem', '% RH')}${n('dk_sf', 'Emniyet katsayısı', '×', 'Tasarım tercihi')}</div></div>
+        <div class="card"><h3><span class="dk-no">04</span> Desikant ve torba</h3>
+          <label>Kapasite dayanağı<select data-sel="y_dkKapasite">${Object.entries(KAPASITE).map(([k, v]) => `<option value="${k}" ${(s.y_dkKapasite || 'mil40') === k ? 'selected' : ''}>${esc(v[1])}</option>`).join('')}</select></label>
+          ${(s.y_dkKapasite || 'mil40') === 'ozel' ? `<div class="row4 mt">${n('dk_kap', 'Hedef nemde kapasite', 'g su/ünite')}</div>` : ''}
+          ${torbaAlan(s, n)}</div>`
+        : `<div class="card"><h3><span class="dk-no">02</span> Ambalaj içindeki dolgu (dunnage)</h3>
+          <p class="small">Ambalaj içindeki takoz, köpük, karton gibi malzemelerin ağırlığı (iç kap varsa o da dahil).</p>
+          <div class="row4">${X.map(([k, a, x]) => n(k, `${a} <span class="small">(X = ${x})</span>`, 'kg')).join('')}</div></div>
+        <div class="card"><h3><span class="dk-no">03</span> Desikant torbası</h3>${torbaAlan(s, n)}</div>`}
+      </div>
+      <div><div class="card dk-sonuc" id="dkSonuc"></div></div></div>
+      <div class="card"><h3>Standartlar ve ünite karşılaştırması</h3><div id="dkKarsi"></div>
+        <ul class="liste mt">
+          <li>Desikantı kutuyu kapatmadan hemen önce ambalajından çıkarıp koyun; açık havada beklerse nem çeker.</li>
+          <li>Membranlı vent varsa nem alışverişi sürer, desikant daha çabuk dolar: “günlük hava değişimi”ni artırın.</li>
+          <li>Nem gösterge kartı ile desikantın doyup doymadığını kontrol edin. Sonuç hedef nem garantisi değildir: sıcaklık değişimi, yoğuşma ve emme hızı bu modelde yoktur.</li>
+        </ul>
+        ${refs([['desicUtku', 'Hesap modeli (izinle uyarlandı).'], ['mil2073d', 'Askerî ambalaj formülleri.'], ['milD3464', 'Ünite tanımı.'], ['din55473', 'DIN ünite tanımı.'], ['vaisala', 'Mutlak nem bağıntısı.']])}</div>`;
+  }
+  function torbaAlan(s, n) {
+    return `<div class="row4 mt">${n('dk_kuru', 'Kuru desikant / ünite', 'g/ünite', 'Örnek 33 g; ürünün beyanını girin.')}
+      <label>Torba büyüklüğü<select data-sel="y_dkTorba">${TORBA.map(([v, a]) => `<option value="${a}" ${(s.y_dkTorba || '4') === a ? 'selected' : ''}>${a} ünite</option>`).join('')}</select></label></div>`;
+  }
+
+  function guncelle() {
+    const el = document.getElementById('dkSonuc'); if (!el) return;
+    const { f, S, esc } = U(); const s = S();
+    const mod = s.y_dkMod || 'hedef';
+    const { A, V, Vh } = geometri(s);
+    const geo = document.getElementById('dkGeo');
+    if (geo) geo.innerHTML = `<div><b>${f(A, 3)} m²</b><span>bariyer alanı</span></div><div><b>${f(V, 3)} m³</b><span>iç hacim</span></div><div><b>${f(Vh, 3)} m³</b><span>serbest hava</span></div>`;
+    const torba = (TORBA.find(t => t[1] === (s.y_dkTorba || '4')) || TORBA[6]);
+    const torbaHtml = Uu => { const adet = Math.max(1, Math.ceil(Uu / torba[0] - 1e-9)); return `<div class="dk-torba"><b>${adet} torba</b> × ${torba[1]} ünite → ${f(adet * torba[0], 2)} ünite</div>
+      <div class="kv"><div><b>${f(adet * torba[0] * (s.dk_kuru || 0), 0)} g</b><span>konulan kuru desikant</span></div></div>`; };
+    if (!(A > 0 && V > 0)) { el.innerHTML = '<p class="small">Ölçüleri girin.</p>'; return; }
+
+    if (mod === 'hedef') {
+      const T = s.dk_T;
+      const r0 = rho(T, s.dk_RH0), rh = rho(T, s.dk_RHh), rd = rho(T, s.dk_RHd);
+      const wHava = Vh * Math.max(r0 - rh, 0);
+      const wBar = (s.dk_wvtr || 0) * A * (s.dk_gun || 0);
+      const wSiz = (s.dk_n || 0) * (s.dk_gun || 0) * Vh * Math.max(rd - rh, 0);
+      const wMal = s.dk_malz || 0;
+      const top = (wHava + wBar + wSiz + wMal) * (s.dk_sf || 1);
+      const kk = s.y_dkKapasite || 'mil40', kap = kk === 'ozel' ? s.dk_kap : KAPASITE[kk][0];
+      const Uu = kap > 0 ? top / kap : 0;
+      const uyar = [];
+      if (T < 0 || T > 50) uyar.push('Nem bağıntısı 0–50 °C için geçerlidir.');
+      if (s.dk_RHh >= s.dk_RH0) uyar.push('Başlangıç nemi hedeften düşük: başlangıç havasının katkısı sıfır alındı.');
+      if (kk !== 'ozel' && Math.abs(s.dk_RHh - (kk === 'mil20' ? 20 : 40)) > 5) uyar.push(`Seçilen ünite kapasitesi %${kk === 'mil20' ? 20 : 40} RH içindir; hedefiniz %${s.dk_RHh}. Hedef neme uygun kapasiteyi “Üretici verisi” ile girin.`);
+      el.innerHTML = `<div class="dk-kicker">TAHMİNİ TASARIM İHTİYACI</div>
+        <div class="dk-buyuk">${f(Uu, 2)} <span>ünite</span></div><p class="small">${esc(KAPASITE[kk][1])}${kk === 'ozel' ? ': ' + f(kap, 1) + ' g' : ''}</p>
+        ${torbaHtml(Uu)}
+        <div class="kv"><div><b>${f(top, 2)} g</b><span>emniyet dahil su yükü</span></div></div>
+        <table class="mt"><tr><td>Başlangıç havası</td><td><b>${f(wHava, 3)} g</b></td></tr><tr><td>Ambalajdan geçen nem</td><td><b>${f(wBar, 3)} g</b></td></tr><tr><td>Hava değişimi (sızıntı)</td><td><b>${f(wSiz, 3)} g</b></td></tr><tr><td>Malzemelerden çıkan su</td><td><b>${f(wMal, 3)} g</b></td></tr><tr><td>Emniyet katsayısı</td><td><b>× ${f(s.dk_sf || 1, 2)}</b></td></tr></table>
+        <pre class="notbox kisa small">U = (W_hava + WVTR × A × gün + W_sızıntı + W_malzeme) × emniyet / kapasite</pre>
+        ${uyar.map(u => `<div class="warnbox">⚠ ${esc(u)}</div>`).join('')}`;
+      const k = document.getElementById('dkKarsi');
+      if (k) k.innerHTML = `<p class="small">Aynı su yükünün (${f(top, 2)} g) farklı ünite tanımlarındaki karşılığı. Diğer satırlar seçili hedef için doz önerisi değildir.</p>
+        <table><tr><th>Referans</th><th>Koşul</th><th>Su / ünite</th><th>Karşılık</th></tr>
+        <tr><td>MIL-D-3464E</td><td>25 °C · %20 RH</td><td>≥ 3 g</td><td><b>${f(top / 3, 2)} ünite</b></td></tr>
+        <tr><td>MIL-D-3464E</td><td>25 °C · %40 RH</td><td>≥ 6 g</td><td><b>${f(top / 6, 2)} ünite</b></td></tr>
+        <tr><td>DIN 55473</td><td>23 °C · %40 RH</td><td>≥ 6 g</td><td><b>${f(top / 6, 2)} ünite</b></td></tr></table>`;
+    } else {
+      const metal = (s.y_dkKap || 'esnek') === 'metal';
+      const ft2 = A * 10.7639, ft3 = V * 35.3147;
+      const taban = metal ? 1.2 * ft3 : 1.6 * ft2;
+      const dun = X.map(([k, a, x]) => [a, x, (s[k] || 0) * 2.20462]);
+      const dSum = dun.reduce((t, [, x, lb]) => t + x * lb, 0);
+      const Uu = taban + dSum;
+      el.innerHTML = `<div class="dk-kicker">MIL-STD-2073-1 · METHOD 50 · FORMÜL ${metal ? 'II' : 'I'}</div>
+        <div class="dk-buyuk">${f(Uu, 2)} <span>ünite</span></div><p class="small">En az desikant miktarı (MIL-D-3464 ünitesi)</p>
+        ${torbaHtml(Uu)}
+        <table class="mt">${metal ? `<tr><td>K × V = 1,2 × ${f(ft3, 2)} ft³</td><td><b>${f(taban, 2)}</b></td></tr>` : `<tr><td>C × A = 1,6 × ${f(ft2, 2)} ft²</td><td><b>${f(taban, 2)}</b></td></tr>`}
+        ${dun.filter(([, , lb]) => lb > 0).map(([a, x, lb]) => `<tr><td>${esc(a)}: ${x} × ${f(lb, 2)} lb</td><td><b>${f(x * lb, 2)}</b></td></tr>`).join('')}</table>
+        <pre class="notbox kisa small">${metal ? 'U = K·V + X1·D1 + X2·D2 + X3·D3 + X4·D4   (K = 1,2 / ft³)' : 'U = C·A + X1·D1 + X2·D2 + X3·D3 + X4·D4   (C = 1,6 / ft²)'}</pre>
+        <p class="small">SI girdiler ft², ft³ ve lb’ye çevrilip standardın katsayıları uygulanır. Torba sayısı yukarı yuvarlanır.</p>`;
+      const k = document.getElementById('dkKarsi');
+      if (k) k.innerHTML = `<p class="small">Askerî formül, hedef nem modeline göre çok daha fazla desikant verir: ambalaj alanına bağlı sabit bir pay kullanır ve WVTR, süre veya hedef nem içermez. Sözleşmede MIL-STD-2073 isteniyorsa bu sonuç esastır; ticari işte “Hedef nem ve süre” yöntemiyle karşılaştırın.</p>
+        <table><tr><th>Dolgu türü</th><th>X katsayısı</th></tr>${X.map(([, a, x]) => `<tr><td>${esc(a)}</td><td>${x}</td></tr>`).join('')}</table>`;
+    }
+  }
+
+  g.DESIK = { html, guncelle, rho };
 })(window);
 
 </script>
@@ -6690,7 +6991,7 @@ details.ud[open] > summary::before { transform: rotate(90deg); }
     // Modüller
     modul: 'ana',
     mSekme: 'malz', mAile: 'al', alSeri: '6', mForm: 'dolu', mKap: '', celikGrup: 'yapi', alSec: '6082', celikSec: 'S355J2', alOzellik: 'Rp', celikOzellik: 'Rp',
-    y_gOrt: 'normal', y_bOrt: 'ic', y_ashIdx: 'kiris', y_sTip: '3.1', y_stSekil: 'cubuk', y_sMalz: 'S355J2',
+    y_gOrt: 'normal', y_dkMod: 'hedef', y_dkGeo: 'kutu', y_dkKap: 'esnek', y_bOrt: 'ic', y_ashIdx: 'kiris', y_sTip: '3.1', y_stSekil: 'cubuk', y_sMalz: 'S355J2',
     agSekil: 'levha', agA: 200, agB: 100, agT: 10, agD: 40, agL: 100, agEt: 3,
     kTaban: 'al', ist_iletken: false, ist_asinma: false, ist_disOrtam: false, ist_renk: false, ist_boyut: false, ist_ucuz: false,
     notMalz: '6082', notUrun: 'cubuk', notKap: 'eloksal', notMaske: true, notSonra: true, notTol: true, notKenar: true, notRohs: false, notDil2: 'tr',

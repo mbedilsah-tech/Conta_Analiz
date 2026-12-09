@@ -53,6 +53,11 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.2 – Desikant hesaplayıcı ve malzeme standartları
+
+- **Desikant hesabı (Sızdırmazlık modülü) artık uygulamanın içinde, internetsiz çalışır.** Utku Bayram'ın DESIC aracından (utkubayram.com/desic) izinle uyarlandı. İki yöntem: *Hedef nem ve süre* (başlangıç havası + WVTR × alan × gün + sızıntı + malzeme nemi, emniyet katsayısı, MIL-D-3464 / DIN 55473 ünite kapasitesi) ve *Askerî ambalaj* (MIL-STD-2073-1 Method 50, Formül I: U = 1,6·A(ft²) + ΣX·D, Formül II rijit metal kap: U = 1,2·V(ft³) + ΣX·D). Torba sayısı, kuru desikant kütlesi ve ünite karşılaştırması.
+- **Malzeme tanımında kullanılan standartlar:** "⑤ Tüm kodlar" kartının altında, seçilen malzeme ve ürün şekli için gösterim, bileşim (EN 573-3, EN 10088-1 …), temper (EN 515, EN 1173), ürün (EN 485-2, EN 755-2, EN 10088-3 …), tolerans (EN 485-3/-4, EN 755-9, EN 10060, EN 10029 …), deney ve sertifika standartlarının ne işe yaradığı tablosu ve standart zincirli uzun resim notu (TR/EN).
+
 ## v2.1 – Malzeme araçları ve üretim bilgileri
 
 - **Yeni sekme düzeni:** Malzeme modülünün üstünde "Ne yapmak istiyorsunuz?" kartları: Malzeme bul · Malzeme seçimi · Karşılaştır · Galvanik uyum · Sertifika kontrol · Kaplama ve boya · Teknik resim notu · Kod çözücü · Eğitim.
