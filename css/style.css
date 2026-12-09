@@ -485,3 +485,27 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
 /* v1.7 – yükle düğmesi (PWA) */
 .yukle-btn { position: fixed; right: 16px; bottom: 16px; z-index: 50; background: var(--accent); color: #fff; border: 0; border-radius: 99px; padding: 10px 16px; font-weight: 600; box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; }
 .yukle-btn[hidden] { display: none; }
+
+/* v1.8 – adım adım malzeme seçimi */
+.msec { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 14px; align-items: start; }
+.msec-sol { display: flex; flex-direction: column; gap: 6px; }
+.msec-sol button, .msec-liste button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; color: var(--ink); }
+.msec-sol button span, .msec-liste button span { font-size: 12px; color: var(--muted); }
+.msec-sol button em { font-style: normal; font-size: 12px; color: var(--accent); }
+.msec-sol button.on, .msec-liste button.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.msec-sol button:disabled { opacity: .45; cursor: default; }
+.msec-bas { margin-bottom: 8px; }
+.msec-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; max-height: 560px; overflow: auto; padding-right: 4px; }
+.msec-liste button b small { font-weight: 500; color: var(--muted); }
+.msec-liste .mini-puan { font-size: 11px !important; }
+@media (max-width: 720px) { .msec { grid-template-columns: 1fr; } .msec-sol { flex-direction: row; overflow-x: auto; } .msec-sol button { min-width: 150px; } .msec-liste { max-height: none; } }
+.seg button.yok { opacity: .5; }
+.kod-seridi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 6px 0 12px; }
+.kod-seridi > div { background: var(--bg); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.kod-seridi span { font-size: 12px; color: var(--muted); }
+.kod-seridi b { font-size: 14px; }
+.kod-seridi em { font-style: normal; font-size: 12px; color: var(--accent); }
+.ara-sonuc { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.ara-k { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; color: var(--ink); }
+.ara-k span { font-size: 12px; color: var(--muted); } .ara-k em { font-style: normal; font-size: 11px; color: var(--accent); }
+.ara-k:hover, .msec-liste button:hover, .msec-sol button:hover { border-color: var(--accent); }

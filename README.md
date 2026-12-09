@@ -53,6 +53,14 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v1.8 – Adım adım malzeme seçimi
+- **① Seri / grup → alaşım:** Solda seriler (1xxx…7xxx) veya çelik grupları, sağda o serinin tüm malzemeleri; her satırda bulunurluk, kaynak, işleme, büküm puanı ve Rp.
+- **② Üretim şekli:** Büküm (sac/levha), doludan işleme (plaka/çubuk) veya profil. Seçime göre EN ürün standardı (EN 485, EN 754, EN 755, EN 10025-2 + EN 10029/10051/10060/10277, EN 10088-2/-3 …), önerilen temper ve ASTM standardı (B209/B211/B221, A240/A276/A479 …) çıkar. Malzeme o şekilde yaygın değilse uyarır.
+- **③ Malzeme kartı:** EN / ASTM / UNS / W.Nr şeridi, mekanik değerler, bulunurluk, kaynak, işleme, korozyon, eloksal, büküm puanları; Türkçe ve İngilizce çizim notu.
+- **④ Kaplama ve boya:** Malzemeye uygun yüzey işlemleri, Tip/Class seçimi ve birleşik teknik resim notu.
+- **Koddan malzeme bul:** ASTM (A240 316L, B209, A564 630), UNS (S31603, A96061), W.Nr (1.4404, 3.3211), AISI (4140) ile ters arama.
+- 13 yeni alüminyum alaşımı (1100, 1350, 2219, 3004, 3105, 5086, 5154A, 5454, 6101, 6262, 6351, 7175, 7475); değerler ASM tipik özellik tablosundan.
+
 ## v1.7 – Uygulama olarak kurma (PWA)
 Site artık yüklenebilir bir uygulama (PWA): kendi simgesiyle açılır, internetsiz de çalışır, siteye yapılan her güncelleme internet varken otomatik gelir.
 - **Android (Chrome):** https://mbedilsah-tech.github.io/Conta_Analiz/ → sağ alttaki “📲 Uygulamayı yükle” ya da ⋮ menü → “Uygulamayı yükle / Ana ekrana ekle”.

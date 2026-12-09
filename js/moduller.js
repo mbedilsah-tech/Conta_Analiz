@@ -76,20 +76,30 @@
     return en ? `MATERIAL: ${ad}${durum ? ' ' + durum : ''} PER ${m.std}.` : `MALZEME: ${ad}${durum ? ' ' + durum : ''} – ${m.std}.`;
   }
 
-  function malzemeSecimKart(m, al) {
+  // Malzeme kartı: EN / ASTM kodu, özellikler, puanlar
+  function malzemeSecimKart(m, al, form) {
     const { f, esc, refs } = U();
-    const P = al ? [['isl', 'İşlenebilirlik'], ['kay', 'Kaynak'], ['kor', 'Korozyon'], ['elk', 'Eloksal'], ['sek', 'Şekillendirme']] : [['isl', 'İşlenebilirlik'], ['kay', 'Kaynak'], ['kor', 'Korozyon'], ['ist', 'Isıl işlem/sertleşme'], ['sek', 'Şekillendirme']];
-    const baslik = al ? `${m.kod}-${m.temper} · ${m.en} [${m.sembol}] · W.Nr ${m.wnr}` : `${m.kod} · ${m.wnr}${m.aisi ? ' · AISI/ASTM ' + m.aisi : ''} · ${m.grup}`;
-    const notId = 'mNot1';
-    return `<div class="card mkart">
-      <h3>${esc(baslik)}</h3>
+    const MF = g.MFORM;
+    const u = MF.urun(m, al, form);
+    const P = al ? [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['elk', 'Eloksal uygunluğu'], ['sek', 'Şekillendirme']] : [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['ist', 'Isıl işlem / sertleşme'], ['sek', 'Şekillendirme']];
+    const ad = al ? `${m.en} [${m.sembol}] · AA ${m.kod}` : `${m.kod} · ${m.wnr}${m.aisi ? ' · AISI ' + m.aisi : ''}`;
+    const notTR = MF.malzNot(m, al, form, false), notEN = MF.malzNot(m, al, form, true);
+    return `<div class="card mkart" id="mSonucKart">
+      <h3>③ ${esc(ad)} <span class="small">· ${esc(al ? m.temper : m.grup)}</span></h3>
+      <div class="kod-seridi">
+        <div><span>EN malzeme</span><b>${esc(al ? m.en + ' [' + m.sembol + ']' : m.kod + ' (' + m.wnr + ')')}</b><em>${esc(al ? 'EN 573-3' : m.std)}</em></div>
+        <div><span>EN ürün standardı</span><b>${esc(u.en)}</b>${u.temper ? `<em>Önerilen temper: ${esc(u.temper)}</em>` : ''}</div>
+        <div><span>ASTM</span><b>${esc(u.astm)}</b><em>${esc(u.uns)}</em></div>
+        <div><span>W.Nr</span><b>${esc(al ? m.wnr : (m.kod.startsWith('1.') || m.kod.startsWith('EN-') ? m.wnr : m.wnr))}</b></div>
+      </div>
+      ${u.varMi ? '' : `<div class="warnbox">⚠ ${esc(al ? 'AA ' + m.kod : m.kod)} bu ürün şeklinde (${esc(g.MFORM.FORM.find(x => x[0] === form)?.[1] || form)}) piyasada yaygın değil. Uygun şekiller: ${esc(MF.formlar(m, al).map(x => (g.MFORM.FORM.find(y => y[0] === x) || [x, 'Döküm'])[1]).join(', '))}.</div>`}
       <div class="mkart-ic">
         <div>
           <div class="kv" style="margin-top:0">
-            <div><b>${f(m.rho, 2)} g/cm³</b><span>yoğunluk</span></div>
             <div><b>${m.Rp} MPa</b><span>akma Rp0,2 (tipik)</span></div>
             <div><b>${m.Rm} MPa</b><span>çekme Rm (tipik)</span></div>
             <div><b>%${m.A}</b><span>uzama</span></div>
+            <div><b>${f(m.rho, 2)} g/cm³</b><span>yoğunluk</span></div>
             <div><b>${m.E} GPa</b><span>elastisite modülü</span></div>
             <div><b>${m.k} W/m·K</b><span>ısıl iletkenlik</span></div>
             <div><b>${f(m.cte, 1)} µm/m·K</b><span>ısıl genleşme</span></div>
@@ -99,27 +109,75 @@
           <p><b>Bilinmesi gereken:</b> ${esc(m.not)}</p>
           ${m.buk ? `<p class="bukum"><b>Büküm (soğuk bükme):</b> ${esc(m.buk.r)}. ${esc(m.buk.n)}</p>` : ''}
           ${m.sicak ? `<p><b>Sıcaklık:</b> ${esc(m.sicak)}</p>` : ''}
-          ${!al && g.KSPEC ? g.KSPEC.celikSatir(m) : ''}
           ${al ? '' : `<p><b>Manyetik:</b> ${m.manyetik ? 'Evet' : 'Hayır (ostenitik)'}</p>`}
         </div>
         <div>
-          <table class="puanlar">${P.map(([k, ad]) => `<tr><td>${ad}</td><td>${puan(m.p[k])}</td></tr>`).join('')}
-            ${m.buk ? `<tr><td>Bükülebilirlik</td><td>${puan(m.buk.p)}</td></tr>` : ''}
+          <table class="puanlar">
             <tr><td>Türkiye’de bulunurluk</td><td>${puan(m.bul)}</td></tr>
+            ${P.map(([k, a]) => `<tr><td>${a}</td><td>${puan(m.p[k])}</td></tr>`).join('')}
+            ${m.buk ? `<tr><td>Bükülebilirlik</td><td>${puan(m.buk.p)}</td></tr>` : ''}
             <tr><td>Maliyet</td><td><b>${'₺'.repeat(m.mal)}</b><span class="small"> / 5</span></td></tr>
-            ${al ? `<tr><td>Ürün şekli</td><td class="small">${esc(m.urun)}</td></tr>` : ''}</table>
-          <p class="small mt"><b>Teknik resim notu (örnek):</b></p>
-          <pre class="notbox kisa" id="${notId}">${esc(malzemeNot(m, al, al ? (m.urun.startsWith('Ekstrüzyon') ? 'profil' : m.urun.startsWith('Levha') ? 'levha' : 'cubuk') : '', 'tr'))}</pre>
-          <div class="mt">${kopyaBtn(notId)}</div>
+            <tr><td>Piyasadaki şekiller</td><td class="small">${esc(al ? m.urun : MF.formlar(m, al).map(x => ({ buk: 'Sac/levha', dolu: 'Çubuk/blok', profil: 'Profil', dokum: 'Döküm' })[x]).join(', '))}</td></tr>
+          </table>
+          <p class="small mt"><b>Teknik resim notu – malzeme:</b></p>
+          <pre class="notbox kisa" id="mNot1">${esc(notTR)}</pre>
+          <pre class="notbox kisa small" id="mNot1en">${esc(notEN)}</pre>
+          <div class="mt">${kopyaBtn('mNot1')} <button class="mini" data-kopya="mNot1en">İngilizcesini kopyala</button></div>
         </div>
       </div>
-      ${refs(al ? [['alProp', 'Tipik mekanik değerler.'], ['alSec', 'İşlenebilirlik, kaynak, korozyon ve eloksal karşılaştırması.'], ['en573', 'EN AW gösterimi ve kimyasal sembol.'], ['astmB209', 'ABD eşdeğer standartları.']].concat(m.buk ? [[m.buk.ref, 'Bükme yarıçapı / bükülebilirlik.']] : []) : [[m.ref, 'Malzeme standardı ve mekanik değerler.']].concat(m.buk ? [[m.buk.ref, 'Bükme yarıçapı / bükülebilirlik.']] : []))}
+      ${refs((al ? [[m.refDeger || 'alProp', 'Tipik mekanik değerler.'], ['alSec', 'İşlenebilirlik, kaynak, korozyon ve eloksal karşılaştırması.'], ['en573', 'EN AW gösterimi ve kimyasal sembol.']] : [[m.ref, 'Malzeme standardı ve mekanik değerler.']]).concat([[u.ref, 'Ürün şekline göre EN standardı.']], al ? [['astmB209', 'ASTM ürün standartları.']] : [], m.buk ? [[m.buk.ref, 'Bükme yarıçapı / bükülebilirlik.']] : []))}
     </div>`;
   }
+
+  // Kaplama / boya adımı (seçilen malzemeye göre)
+  function kaplamaAdim(m, al, form) {
+    const { esc, S, refs } = U(); const s = S();
+    const taban = al ? 'al' : m.grup.startsWith('Paslanmaz') ? 'paslanmaz' : 'celik';
+    const L = V.KAPLAMA.filter(k => k.taban.includes(taban));
+    const kap = L.find(k => k.id === s.mKap) || null;
+    const malzTR = g.MFORM.malzNot(m, al, form, false);
+    const kapTR = kap ? (g.KSPEC ? g.KSPEC.not(kap, false) : kap.notTR) : '';
+    const tam = [malzTR, kapTR].filter(Boolean).map((x, i) => `${i + 1}. ${x}`).join('\n');
+    return `<div class="card"><h3>④ Kaplama ve boya</h3>
+      <p class="small">${al ? 'Alüminyum' : taban === 'paslanmaz' ? 'Paslanmaz çelik' : 'Karbon / alaşımlı çelik'} için uygun yüzey işlemleri. Tip / Class seçimi çizim notunu değiştirir.</p>
+      <div class="seg wrap" data-bind="mKap"><button data-v="">Kaplamasız</button>${L.map(k => `<button data-v="${k.id}">${esc(k.ad)}</button>`).join('')}</div>
+      ${kap ? `<div class="mt"><div class="pill-row small"><span class="chip">${esc(kap.std)}</span><span class="chip">${esc(kap.kal)}</span><span class="chip">${kap.iletken ? 'İletken' : 'Yalıtkan'}</span><span class="chip">${esc(kap.renk)}</span></div>
+        <p class="small"><b>Ne zaman:</b> ${esc(kap.ne)}</p><p class="small"><b>Dikkat:</b> ${esc(kap.dikkat)}</p>
+        ${g.KSPEC ? g.KSPEC.blok(kap, taban) : ''}${refs(kap.ref)}</div>` : ''}
+      <p class="small mt"><b>Teknik resim notu (malzeme + yüzey işlemi):</b></p>
+      <pre class="notbox" id="mNotTam">${esc(tam)}</pre>
+      <div class="mt">${kopyaBtn('mNotTam')}</div>
+    </div>`;
+  }
+
+  // Ters arama sonuçları
+  function aramaHtml(q) {
+    const { esc } = U();
+    if (!q || q.trim().length < 2) return '<p class="small">ASTM (ör. A240 316L, B209), UNS (S31603, A96061), W.Nr (1.4404, 3.3211), AISI (4140, 304) veya EN adı (6082, 42CrMo4, EN AW-5083) yazın.</p>';
+    const R = g.MFORM.ara(q);
+    if (!R.length) return `<div class="warnbox small">“${esc(q)}” için malzeme bulunamadı. Kod çözücü sekmesinde daha geniş arama yapabilirsiniz.</div>`;
+    return `<div class="ara-sonuc">${R.map(r => `<button class="ara-k" data-malz-sec="${r.al ? 'al' : 'celik'}|${esc(r.m.kod)}"><b>${esc(r.al ? r.m.en + ' (AA ' + r.m.kod + ')' : r.m.kod + ' · ' + r.m.wnr)}</b><span>${esc(r.al ? r.m.temper + ' · ' + r.m.sembol : r.m.grup)}</span><em>eşleşme: ${esc(r.neden)}</em></button>`).join('')}</div>`;
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'malzAra') return;
+    const s = U().S(); s.malzAra = e.target.value; U().save();
+    const el = document.getElementById('malzAraSonuc'); if (el) el.innerHTML = aramaHtml(s.malzAra);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-malz-sec]'); if (!b) return;
+    const [tur, kod] = b.dataset.malzSec.split('|'); const s = U().S();
+    if (tur === 'al') { const m = V.ALUMINYUM.find(x => x.kod === kod); s.mSekme = 'al'; s.alSeri = String(m.seri); s.alSec = kod; }
+    else { const m = V.CELIK.find(x => x.kod === kod); s.mSekme = 'celik'; s.celikGrup = m.gid; s.celikSec = kod; }
+    const MF = g.MFORM, m = (tur === 'al' ? V.ALUMINYUM : V.CELIK).find(x => x.kod === kod);
+    if (!MF.varMi(m, tur === 'al', s.mForm)) s.mForm = MF.formlar(m, tur === 'al')[0] || 'dolu';
+    U().changed(true);
+    setTimeout(() => { const k = document.getElementById('mSonucKart'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  });
 
   function malzemeSekme(al) {
     const { esc, S } = U();
     const s = S();
+    const MF = g.MFORM;
     const L = al ? V.ALUMINYUM : V.CELIK;
     const secKey = al ? 'alSec' : 'celikSec', ozKey = al ? 'alOzellik' : 'celikOzellik';
     const grpKey = al ? 'alSeri' : 'celikGrup';
@@ -127,20 +185,38 @@
     let m = L.find(x => x.kod === s[secKey]) || L[0];
     if (!s[grpKey] || !L.some(uyeMi)) { s[grpKey] = al ? String(m.seri) : m.gid; }
     if (!uyeMi(m)) { m = L.find(uyeMi) || m; s[secKey] = m.kod; U().save(); }
+    const fl = MF.formlar(m, al);
+    const form = fl[0] === 'dokum' ? 'dokum' : (['buk', 'dolu', 'profil'].includes(s.mForm) ? s.mForm : 'dolu');
     const OZ = al ? AL_OZ : CE_OZ;
     const oz = OZ[s[ozKey]] ? s[ozKey] : 'Rp';
-    const grup = al ? V.AL_SERI.find(x => x.s[0] === String(s.alSeri)) : V.CELIK_GRUP.find(x => x.id === s.celikGrup);
     const uyeler = L.filter(uyeMi);
-    const rehber = al
-      ? `<div class="seri" data-bind="alSeri">${V.AL_SERI.map(x => { const n = L.filter(a => String(a.seri) === x.s[0]).length; return `<button class="seri-k" data-v="${x.s[0]}" ${n ? '' : 'disabled'}><b>${x.s}</b><span class="el">${esc(x.el)}</span><span class="small">${esc(x.ozet)}</span><span class="isil">${x.isil ? 'Isıl işlemle sertleşir' : 'Isıl işlem yok'}</span><span class="small sayi">${n ? n + ' alaşım ›' : 'listede yok'}</span></button>`; }).join('')}</div>`
-      : `<div class="seri" data-bind="celikGrup">${V.CELIK_GRUP.map(x => `<button class="seri-k" data-v="${x.id}"><b>${esc(x.g)}</b><span class="small">${esc(x.ozet)}</span><span class="small sayi">${L.filter(c => c.gid === x.id).length} çelik ›</span></button>`).join('')}</div>`;
-    return `<div class="card"><h3>${al ? 'Alüminyum serileri – ilk rakam ana alaşım elementini gösterir' : 'Çelik grupları'} <span class="small">(birine tıklayın)</span></h3>${rehber}
-        <div class="seri-alt">
-          <div class="seri-alt-bas"><b>${al ? esc(grup.s) + ' serisi · ' + esc(grup.el) : esc(grup.g)}</b> <span class="small">– ${uyeler.length} ${al ? 'alaşım' : 'çelik'}, birini seçin</span></div>
-          <div class="seg wrap" data-bind="${secKey}">${uyeler.map(x => `<button data-v="${x.kod}">${esc(x.kod)}${al ? `<small> ${esc(x.temper.split(' ')[0])}</small>` : x.aisi ? `<small> ${esc(x.aisi)}</small>` : ''}</button>`).join('')}</div>
+    const gruplar = al ? V.AL_SERI.map(x => ({ v: x.s[0], b: x.s + ' serisi', a: x.el, n: L.filter(a => String(a.seri) === x.s[0]).length }))
+      : V.CELIK_GRUP.map(x => ({ v: x.id, b: x.g, a: x.ornek || '', n: L.filter(c => c.gid === x.id).length }));
+    const grp = gruplar.find(x => x.v === String(s[grpKey]));
+    const gAcik = al ? V.AL_SERI.find(x => x.s[0] === String(s.alSeri)) : V.CELIK_GRUP.find(x => x.id === s.celikGrup);
+    return `<div class="card ara-kart"><h3>🔎 Koddan malzeme bul</h3>
+        <input type="text" id="malzAra" class="kod-gir" placeholder="ör. ASTM A240 316L · B209 · S31603 · 1.4404 · 4140 · 6082" value="${esc(s.malzAra || '')}" autocomplete="off" spellcheck="false">
+        <div id="malzAraSonuc" class="mt">${aramaHtml(s.malzAra)}</div>
+      </div>
+      <div class="card"><h3>① ${al ? 'Seri ve alaşım' : 'Grup ve çelik'} seçin</h3>
+        <div class="msec">
+          <div class="msec-sol" data-bind="${grpKey}">${gruplar.map(x => `<button data-v="${esc(x.v)}" ${x.n ? '' : 'disabled'}><b>${esc(x.b)}</b><span>${esc(x.a)}</span><em>${x.n ? x.n + (al ? ' alaşım' : ' çelik') : 'yok'}</em></button>`).join('')}</div>
+          <div class="msec-sag">
+            <div class="msec-bas"><b>${esc(grp ? grp.b : '')}</b> <span class="small">· ${esc(gAcik ? (gAcik.ozet || '') : '')}${al && gAcik ? ' · ' + (gAcik.isil ? 'ısıl işlemle sertleşir' : 'ısıl işlemle sertleşmez') : ''}</span></div>
+            <div class="msec-liste" data-bind="${secKey}">${uyeler.map(x => `<button data-v="${esc(x.kod)}">
+              <b>${esc(al ? x.kod : x.kod)}<small> ${esc(al ? x.temper : (x.aisi ? 'AISI ' + x.aisi : x.wnr))}</small></b>
+              <span>${esc(al ? x.en + ' · ' + x.sembol : x.wnr + ' · ' + x.grup)}</span>
+              <span class="mini-puan">Bulunurluk ${x.bul}/5 · Kaynak ${x.p.kay}/5 · İşleme ${x.p.isl}/5${x.buk ? ' · Büküm ' + x.buk.p + '/5' : ''} · Rp ${x.Rp} MPa</span>
+            </button>`).join('')}</div>
+          </div>
         </div>
       </div>
-      ${malzemeSecimKart(m, al)}
+      <div class="card"><h3>② Parça nasıl üretilecek?</h3>
+        ${fl[0] === 'dokum' ? '<p>Bu malzeme döküm malzemesidir: parça model/kalıp ile dökülür, sonra işlenir.</p>' : `<div class="seg wrap" data-bind="mForm">${MF.FORM.map(([k, a]) => `<button data-v="${k}" class="${fl.includes(k) ? '' : 'yok'}" title="${fl.includes(k) ? '' : 'Bu malzeme bu şekilde yaygın değil'}">${esc(a)}</button>`).join('')}</div>
+        <p class="small">${esc(MF.FORM.find(x => x[0] === form)[2])} Soluk düğme: seçilen malzeme bu şekilde piyasada yaygın değil.</p>`}
+      </div>
+      ${malzemeSecimKart(m, al, form)}
+      ${kaplamaAdim(m, al, form)}
       <div class="card"><h3>Karşılaştır</h3>
         <label>Özellik<select data-sel="${ozKey}">${Object.entries(OZ).map(([k, v]) => `<option value="${k}" ${k === oz ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
         <div class="mt">${cubuk(L.map(x => ({ ad: x.kod + (al ? '-' + x.temper.split(' ')[0] : ''), v: deger(x, oz), sel: x === m })), OZ[oz][1], OZ[oz][2])}</div>
