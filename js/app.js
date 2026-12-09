@@ -39,6 +39,7 @@
     // Modüller
     modul: 'ana',
     mSekme: 'malz', mAile: 'al', alSeri: '6', mForm: 'dolu', mKap: '', celikGrup: 'yapi', alSec: '6082', celikSec: 'S355J2', alOzellik: 'Rp', celikOzellik: 'Rp',
+    y_gOrt: 'normal', y_bOrt: 'ic', y_ashIdx: 'kiris', y_sTip: '3.1', y_stSekil: 'cubuk', y_sMalz: 'S355J2',
     agSekil: 'levha', agA: 200, agB: 100, agT: 10, agD: 40, agL: 100, agEt: 3,
     kTaban: 'al', ist_iletken: false, ist_asinma: false, ist_disOrtam: false, ist_renk: false, ist_boyut: false, ist_ucuz: false,
     notMalz: '6082', notUrun: 'cubuk', notKap: 'eloksal', notMaske: true, notSonra: true, notTol: true, notKenar: true, notRohs: false, notDil2: 'tr',
@@ -91,7 +92,7 @@
   const YAPISAL = ['dHareket', 'dKonum', 'tip', 'sekil', 'emi', 'mod', 'hareket', 'yon', 'malz', 'kanalda', 'spec', 'notDil', 'oYol', 'ozelOring', 'ayarDetay', 'arayuz', 'kolayMod', 'tedSekme', 'kkTip',
     'modul', 'mSekme', 'alSeri', 'celikGrup', 'alSec', 'celikSec', 'alOzellik', 'celikOzellik', 'agSekil', 'kTaban', 'ist_iletken', 'ist_asinma', 'ist_disOrtam', 'ist_renk', 'ist_boyut', 'ist_ucuz',
     'notMalz', 'notUrun', 'notKap', 'notMaske', 'notSonra', 'notTol', 'notKenar', 'notRohs', 'notDil2', 'civSekme', 'civM', 'civSinif', 'civMu', 'civKarsi', 'civTip', 'civKap', 'civKilit', 'civDil', 'tSekme', 'szSekme', 'grSekil', 'grSeviye', 'tTip', 'tHarf', 'tKalite', 'gelSinif', 'gelGeo', 'astmGrup', 'mForm', 'mKap', 'mAile'];
-  const yapisalMi = k => YAPISAL.includes(k) || String(k).startsWith('sp_');
+  const yapisalMi = k => YAPISAL.includes(k) || String(k).startsWith('sp_') || String(k).startsWith('y_');
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-bind] > button');
     if (!btn || btn.disabled) return;

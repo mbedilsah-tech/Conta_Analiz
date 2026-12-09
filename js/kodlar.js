@@ -119,7 +119,7 @@
       ekle('Temper', u.temper || m.temper, 'EN 515 / ISO 2107', 'iso6361');
     } else {
       ekle('EN / ad', m.kod + (m.wnr && m.wnr !== m.kod ? ' (' + m.wnr + ')' : ''), m.std, m.ref);
-      ekle(a === 'titanyum' || a === 'nikel' ? 'Ürün standardı' : 'EN ürün', u.en, '', u.ref);
+      ekle(['titanyum', 'nikel', 'magnezyum', 'kompozit'].includes(a) ? 'Ürün standardı' : 'EN ürün', u.en, '', u.ref);
       ekle('ISO', iso.ad, iso.std + (iso.urun ? ' · ' + iso.urun : ''), iso.ref);
       if (a === 'celik' || a === 'paslanmaz') ekle('AISI / SAE / ASTM', m.aisi, '', a === 'paslanmaz' ? 'astmListe' : 'salzQT');
       ekle('UNS', (MF.CE_UNS[m.kod] || '').replace(/^—$/, ''), 'SAE / ASTM UNS', a === 'celik' || a === 'paslanmaz' ? 'astmListe' : m.ref);

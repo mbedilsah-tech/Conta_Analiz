@@ -85,6 +85,7 @@
     const u = MF.urun(m, al, form);
     const aile = aileOf(m);
     const P = al ? [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['elk', 'Eloksal uygunluğu'], ['sek', 'Şekillendirme']]
+      : aile === 'kompozit' ? [['isl', 'Kesme / delme kolaylığı'], ['kor', 'Korozyon / kimyasal dayanım'], ['ist', 'Yorulma dayanımı'], ['sek', 'Şekil verme (kalıpta)'], ['kay', 'Yapıştırma']]
       : aile === 'plastik' ? [['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Kimyasal dayanım'], ['ist', 'Aşınma / kayma'], ['sek', 'Ölçü kararlılığı'], ['kay', 'Yapıştırma / kaynak']]
       : [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['ist', 'Isıl işlem / sertleşme'], ['sek', 'Şekillendirme']];
     const ad = al ? `${m.en} [${m.sembol}] · AA ${m.kod}` : `${m.kod} · ${m.wnr}${m.aisi && m.aisi !== '—' ? (aile === 'celik' || aile === 'paslanmaz' ? ' · AISI ' : ' · ') + m.aisi : ''}`;
@@ -92,8 +93,8 @@
     return `<div class="card mkart" id="mSonucKart">
       <h3>③ ${esc(ad)} <span class="small">· ${esc(al ? m.temper : m.grup)}</span></h3>
       <div class="kod-seridi">
-        <div><span>${al || aile === 'celik' || aile === 'paslanmaz' || aile === 'bakir' ? 'EN malzeme' : 'Malzeme'}</span><b>${esc(al ? m.en + ' [' + m.sembol + ']' : m.kod + (aile === 'plastik' ? ' · ' + m.grup : ' (' + m.wnr + ')'))}</b><em>${esc(al ? 'EN 573-3' : m.std)}</em></div>
-        <div><span>${aile === 'titanyum' || aile === 'nikel' ? 'Ürün standardı (DIN / AMS)' : 'EN ürün standardı'}</span><b>${esc(u.en)}</b>${u.temper ? `<em>Önerilen temper: ${esc(u.temper)}</em>` : ''}</div>
+        <div><span>${al || ['celik', 'paslanmaz', 'bakir', 'dokumal'].includes(aile) ? 'EN malzeme' : 'Malzeme'}</span><b>${esc(al ? m.en + ' [' + m.sembol + ']' : m.kod + (aile === 'plastik' || aile === 'kompozit' ? ' · ' + m.grup : ' (' + m.wnr + ')'))}</b><em>${esc(al ? 'EN 573-3' : m.std)}</em></div>
+        <div><span>${aile === 'titanyum' || aile === 'nikel' ? 'Ürün standardı (DIN / AMS)' : aile === 'magnezyum' || aile === 'kompozit' ? 'Ürün standardı' : 'EN ürün standardı'}</span><b>${esc(u.en)}</b>${u.temper ? `<em>Önerilen temper: ${esc(u.temper)}</em>` : ''}</div>
         <div><span>ISO</span><b>${esc(g.KODLAR ? g.KODLAR.isoBilgi(m, al, form).ad : '—')}</b><em>${esc(g.KODLAR ? g.KODLAR.isoBilgi(m, al, form).std : '')}</em></div>
         <div><span>ASTM</span><b>${esc(u.astm)}</b><em>${esc(u.uns)}</em></div>
         <div><span>${/^\d\.\d{4}/.test(m.wnr) ? 'W.Nr' : /^C[WC]\d/.test(m.wnr) ? 'EN malzeme no' : 'Yaygın ad'}</span><b>${esc(m.wnr)}</b>${/^\d\.\d{4}/.test(m.kod) ? `<em>${esc(m.kod)}</em>` : ''}</div>
@@ -116,6 +117,7 @@
           ${m.buk ? `<p class="bukum"><b>Büküm (soğuk bükme):</b> ${esc(m.buk.r)}. ${esc(m.buk.n)}</p>` : ''}
           ${m.sicak ? `<p><b>Sıcaklık:</b> ${esc(m.sicak)}</p>` : ''}
           ${aile === 'celik' || aile === 'paslanmaz' ? `<p><b>Manyetik:</b> ${m.manyetik ? 'Evet' : 'Hayır (ostenitik)'}</p>` : ''}
+          ${aile === 'kompozit' ? '<p class="small"><b>Not:</b> Kompozitte Rp yerine kopma dayanımı, A yerine kopma uzaması yazılıdır; değerler 0° yönündedir.</p>' : ''}
           ${aile === 'plastik' ? '<p class="small"><b>Not:</b> Plastiklerde Rp = akmada çekme dayanımı, E = GPa cinsinden çekme modülü, sıcaklık = sürekli kullanım sınırı.</p>' : ''}
         </div>
         <div>
@@ -208,7 +210,7 @@
     let m = L.find(x => x.kod === s[secKey]) || L[0];
     if (!s[grpKey] || !L.some(uyeMi)) { s[grpKey] = al ? String(m.seri) : m.gid; }
     if (!uyeMi(m)) { m = L.find(uyeMi) || m; s[secKey] = m.kod; U().save(); }
-    const AD = { al: 'alaşım', celik: 'çelik', paslanmaz: 'çelik', titanyum: 'malzeme', bakir: 'alaşım', nikel: 'alaşım', plastik: 'malzeme' }[aile] || 'malzeme';
+    const AD = { al: 'alaşım', dokumal: 'alaşım', celik: 'çelik', paslanmaz: 'çelik', titanyum: 'malzeme', bakir: 'alaşım', nikel: 'alaşım', magnezyum: 'alaşım', plastik: 'malzeme', kompozit: 'malzeme' }[aile] || 'malzeme';
     const fl = MF.formlar(m, al);
     const form = fl[0] === 'dokum' ? 'dokum' : (['buk', 'dolu', 'profil'].includes(s.mForm) ? s.mForm : 'dolu');
     const OZ = al ? AL_OZ : CE_OZ;
@@ -246,6 +248,7 @@
         <p class="small">Seçtiğiniz malzeme, ürün şekli ve yüzey işlemi için tüm sistemlerdeki karşılıklar. Her satırdaki “Doğrula” bağlantısı o kodun kaynağını açar. “≈” işaretliler yaklaşık eşdeğerdir; bileşim ve mekanik değerler birebir aynı değildir.</p>
         ${g.KODLAR ? g.KODLAR.kodTablo(m, al, form, (s.mKap && V.KAPLAMA.find(k => k.id === s.mKap)) || null) : ''}
       </div>
+      ${g.URETIM ? g.URETIM.kart(m, al, form) : ''}
       <div class="card"><h3>Karşılaştır</h3>
         <label>Özellik<select data-sel="${ozKey}">${Object.entries(OZ).map(([k, v]) => `<option value="${k}" ${k === oz ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
         <div class="mt">${cubuk(L.map(x => ({ ad: x.kod + (al ? '-' + x.temper.split(' ')[0] : ''), v: deger(x, oz), sel: x === m })), OZ[oz][1], OZ[oz][2])}</div>
@@ -390,19 +393,26 @@
     return (en ? 'NOTES:\n' : 'NOTLAR:\n') + L.map((l, i) => `${i + 1}. ${l}`).join('\n');
   }
 
+  const SEKME = [
+    ['bul', '🧭', 'Malzeme bul', 'İhtiyacına göre öneri'], ['malz', '🧱', 'Malzeme seçimi', 'Aile → malzeme → kodlar'], ['karsi', '📊', 'Karşılaştır', 'Hafiflik / dayanım grafiği'],
+    ['galv', '⚡', 'Galvanik uyum', 'İki metal temas ederse'], ['sert', '📄', 'Sertifika kontrol', 'EN 10204 3.1 değerleri'], ['kaplama', '🎨', 'Kaplama ve boya', 'Yüzey işlemi seçimi'],
+    ['not', '📝', 'Teknik resim notu', 'Malzeme + kaplama notu'], ['kod', '🔎', 'Kod çözücü', 'ASTM / UNS → malzeme'], ['egitim', '📘', 'Eğitim', 'Temel bilgiler']
+  ];
+  function guncelleEk() { if (g.URETIM) g.URETIM.guncelle(); if (g.ARACLAR) g.ARACLAR.guncelle(); }
   function malzeme(yap) {
     const { $, S, syncControls } = U(); const s = S();
-    if (!yap && $('#modulAlan .mmodul')) { agSonuc(); bukSonuc(); return; }
+    if (!yap && $('#modulAlan .mmodul')) { agSonuc(); bukSonuc(); guncelleEk(); return; }
     if (s.mSekme === 'al' || s.mSekme === 'celik' || !s.mSekme) { s.mAile = s.mSekme === 'celik' ? aileOf(V.CELIK.find(x => x.kod === s.celikSec) || { gid: s.celikGrup }) : 'al'; s.mSekme = 'malz'; U().save(); }
     if (!s.mAile) s.mAile = 'al';
     const sekme = s.mSekme;
     $('#modulAlan').innerHTML = `<div class="mmodul">
       <div class="modbaslik"><button class="ghost" data-modul-git="ana">← Ana menü</button><h2>Malzeme seçimi ve kaplama/boya <span class="gelis">(geliştirme aşamasında)</span></h2></div>
-      <div class="seg" data-bind="mSekme"><button data-v="malz">🧱 Malzeme seçimi</button><button data-v="kaplama">Kaplama ve boya</button><button data-v="not">Teknik resim notu</button><button data-v="kod">🔎 ASTM / UNS kod çözücü</button><button data-v="egitim">📘 Eğitim</button></div>
-      <div class="mt">${sekme === 'kod' ? g.KSPEC.kodSekme() : sekme === 'egitim' ? g.EGITIM.html('malzeme') : sekme === 'malz' ? malzemeSekme(s.mAile === 'al') : sekme === 'kaplama' ? kaplamaSekme() : notSekme()}</div>
+      <p class="small" style="margin:0 0 6px">Ne yapmak istiyorsunuz?</p>
+      <div class="sekmeler" data-bind="mSekme">${SEKME.map(([k, i, a, d]) => `<button data-v="${k}"><span class="sk-i">${i}</span><span><b>${a}</b><em>${d}</em></span></button>`).join('')}</div>
+      <div class="mt">${sekme === 'kod' ? g.KSPEC.kodSekme() : sekme === 'egitim' ? g.EGITIM.html('malzeme') : sekme === 'malz' ? malzemeSekme(s.mAile === 'al') : sekme === 'kaplama' ? kaplamaSekme() : sekme === 'bul' ? g.ARACLAR.bulSekme() : sekme === 'karsi' ? g.ARACLAR.karsiSekme() : sekme === 'galv' ? g.ARACLAR.galvSekme() : sekme === 'sert' ? g.ARACLAR.sertSekme() : notSekme()}</div>
     </div>`;
     syncControls();
-    agSonuc(); bukSonuc();
+    agSonuc(); bukSonuc(); guncelleEk();
     document.querySelectorAll('.msec-aile button.on, .msec-sol button.on').forEach(b => { const k = b.parentElement; if (k.scrollWidth > k.clientWidth) k.scrollLeft = b.offsetLeft - k.offsetLeft - 12; });
   }
 

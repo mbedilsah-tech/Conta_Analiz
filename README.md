@@ -53,6 +53,16 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.1 – Malzeme araçları ve üretim bilgileri
+
+- **Yeni sekme düzeni:** Malzeme modülünün üstünde "Ne yapmak istiyorsunuz?" kartları: Malzeme bul · Malzeme seçimi · Karşılaştır · Galvanik uyum · Sertifika kontrol · Kaplama ve boya · Teknik resim notu · Kod çözücü · Eğitim.
+- **🧭 Malzeme bul:** ihtiyaçları (hafif, dayanım, korozyon, işleme, kaynak, büküm, aşınma, iletkenlik, yalıtkanlık, manyetik olmama, maliyet, bulunurluk), sıcaklık aralığı, en az akma ve ortamı seçin; tüm ailelerdeki malzemeler puanlanır, elenenler nedeniyle gösterilir.
+- **📊 Karşılaştır:** yoğunluk–dayanım / yoğunluk–E log-log grafiği (Ashby yöntemi), görev seçimi (çekme çubuğu, kiriş, rijit plaka …), indeks sıralaması ve seçili malzemeye göre ağırlık.
+- **⚡ Galvanik uyum:** iki malzeme/kaplama ve ortam seçilir; anodik indeks farkı (MIL-STD-889 tablosu, sınır 0,15 / 0,25 / 0,50 V), anot taraf ve önlemler.
+- **📄 Sertifika kontrol:** EN 10204 belge türleri; 3.1 sertifikasındaki bileşim ve mekanik değerler standart sınırlarıyla karşılaştırılır (6061, 6082, S235JR, S275JR, S355J2, 42CrMo4, 1.4301, 1.4307, 1.4401, 1.4404, 1.4541, Ti Grade 23), CEV ve Ti ≥ 5×C hesapları, kontrol listesi.
+- **⑥ Üretim ve kullanım bilgileri** (malzeme kartının altında, açılır bölümler): sıcaklıkta akma tahmini (EN 1993-1-2, EN 1999-1-2) ve soğukta gevrekleşme uyarısı; ISO 513 grubu ve kesme hızları/devir; ısıl işlem rehberi ve resim notu (42CrMo4, 16MnCr5, C45, 1.2379, 1.2344, 17-4PH, Al alaşımları …); ham stok ölçüsü (EN 10060 çapları, Al plaka kalınlıkları), ağırlık ve maliyet.
+- **Yeni malzemeler:** döküm alüminyum EN AC-42100 (A356) T6, magnezyum AZ31B ve AZ91D, CuSn12 (CC483K) döküm bronz, CuBe2 berilyumlu bakır, Ti Grade 23 (ELI), PA66-GF30, CFRP ve GFRP plakalar.
+
 ## v2.0 – ISO, MIL ve tüm kodlar
 - Her malzemede **ISO karşılığı**: Al – ISO 209 (AW-6061 = AW-Al Mg1SiCu), ISO 6361 / 6362, temper ISO 2107; yapı çeliği ISO 630-2; ıslah/sementasyon/otomat/rulman ISO 683-1/-2/-3/-4/-17; takım ISO 4957; paslanmaz ISO 15510 + ISO 16143; dökme demir ISO 185 / ISO 1083; titanyum ISO 5832; bakır ISO 426-2/427/428; nikel ISO 9722; plastik ISO 1043-1. Deney yöntemi: ISO 6892-1 / ISO 527.
 - **Kaplamalarda MIL / AMS / ISO / ASTM tablosu** (ör. eloksal MIL-PRF-8625 / ISO 7599, sert eloksal ISO 10074, fosfat MIL-DTL-16232 / TT-C-490 / ISO 9717, brünür MIL-DTL-13924 / ISO 11408, akımsız nikel AMS 2404 / MIL-DTL-32119 / ISO 4527, çinko QQ-Z-325 → ASTM B633 / ISO 2081).
