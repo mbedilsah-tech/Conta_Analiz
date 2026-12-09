@@ -94,6 +94,7 @@
       <div class="kod-seridi">
         <div><span>${al || aile === 'celik' || aile === 'paslanmaz' || aile === 'bakir' ? 'EN malzeme' : 'Malzeme'}</span><b>${esc(al ? m.en + ' [' + m.sembol + ']' : m.kod + (aile === 'plastik' ? ' · ' + m.grup : ' (' + m.wnr + ')'))}</b><em>${esc(al ? 'EN 573-3' : m.std)}</em></div>
         <div><span>${aile === 'titanyum' || aile === 'nikel' ? 'Ürün standardı (DIN / AMS)' : 'EN ürün standardı'}</span><b>${esc(u.en)}</b>${u.temper ? `<em>Önerilen temper: ${esc(u.temper)}</em>` : ''}</div>
+        <div><span>ISO</span><b>${esc(g.KODLAR ? g.KODLAR.isoBilgi(m, al, form).ad : '—')}</b><em>${esc(g.KODLAR ? g.KODLAR.isoBilgi(m, al, form).std : '')}</em></div>
         <div><span>ASTM</span><b>${esc(u.astm)}</b><em>${esc(u.uns)}</em></div>
         <div><span>${/^\d\.\d{4}/.test(m.wnr) ? 'W.Nr' : /^C[WC]\d/.test(m.wnr) ? 'EN malzeme no' : 'Yaygın ad'}</span><b>${esc(m.wnr)}</b>${/^\d\.\d{4}/.test(m.kod) ? `<em>${esc(m.kod)}</em>` : ''}</div>
       </div>
@@ -161,7 +162,8 @@
       <div class="seg wrap" data-bind="mKap"><button data-v="">Kaplamasız</button>${L.map(k => `<button data-v="${k.id}">${esc(k.ad)}</button>`).join('')}</div>
       ${kap ? `<div class="mt"><div class="pill-row small"><span class="chip">${esc(kap.std)}</span><span class="chip">${esc(kap.kal)}</span><span class="chip">${kap.iletken ? 'İletken' : 'Yalıtkan'}</span><span class="chip">${esc(kap.renk)}</span></div>
         <p class="small"><b>Ne zaman:</b> ${esc(kap.ne)}</p><p class="small"><b>Dikkat:</b> ${esc(kap.dikkat)}</p>
-        ${g.KSPEC ? g.KSPEC.blok(kap, taban) : ''}${refs(kap.ref)}</div>` : ''}
+        ${g.KSPEC ? g.KSPEC.blok(kap, taban) : ''}
+        <p class="small mt"><b>MIL / AMS / ISO / ASTM karşılıkları:</b></p>${g.KODLAR ? g.KODLAR.kapStdHtml(kap) : ''}${refs(kap.ref)}</div>` : ''}
       <p class="small mt"><b>Teknik resim notu (malzeme + yüzey işlemi):</b></p>
       <pre class="notbox" id="mNotTam">${esc(tam)}</pre>
       <div class="mt">${kopyaBtn('mNotTam')}</div>
@@ -240,6 +242,10 @@
       </div>
       ${malzemeSecimKart(m, al, form)}
       ${kaplamaAdim(m, al, form)}
+      <div class="card" id="mKodlarKart"><h3>⑤ Tüm kodlar ve eşdeğerler – ${esc(al ? 'AA ' + m.kod : m.kod)}</h3>
+        <p class="small">Seçtiğiniz malzeme, ürün şekli ve yüzey işlemi için tüm sistemlerdeki karşılıklar. Her satırdaki “Doğrula” bağlantısı o kodun kaynağını açar. “≈” işaretliler yaklaşık eşdeğerdir; bileşim ve mekanik değerler birebir aynı değildir.</p>
+        ${g.KODLAR ? g.KODLAR.kodTablo(m, al, form, (s.mKap && V.KAPLAMA.find(k => k.id === s.mKap)) || null) : ''}
+      </div>
       <div class="card"><h3>Karşılaştır</h3>
         <label>Özellik<select data-sel="${ozKey}">${Object.entries(OZ).map(([k, v]) => `<option value="${k}" ${k === oz ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
         <div class="mt">${cubuk(L.map(x => ({ ad: x.kod + (al ? '-' + x.temper.split(' ')[0] : ''), v: deger(x, oz), sel: x === m })), OZ[oz][1], OZ[oz][2])}</div>
@@ -336,6 +342,7 @@
         <p class="small"><b>Ne zaman:</b> ${esc(x.k.ne)}</p>
         <p class="small"><b>Dikkat:</b> ${esc(x.k.dikkat)}</p>
         ${g.KSPEC ? g.KSPEC.blok(x.k, taban) : ''}
+        <details class="mt"><summary class="small"><b>MIL / AMS / ISO / ASTM karşılıkları</b></summary>${g.KODLAR ? g.KODLAR.kapStdHtml(x.k) : ''}</details>
         <pre class="notbox kisa" id="kn_${x.k.id}">${esc(g.KSPEC ? g.KSPEC.not(x.k, false) : x.k.notTR)}</pre>
         ${refs(x.k.ref)}
       </div><div class="mat-actions"><button class="mini" data-kopya="kn_${x.k.id}">Notu kopyala</button></div></div>`).join('')}

@@ -53,6 +53,12 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.0 – ISO, MIL ve tüm kodlar
+- Her malzemede **ISO karşılığı**: Al – ISO 209 (AW-6061 = AW-Al Mg1SiCu), ISO 6361 / 6362, temper ISO 2107; yapı çeliği ISO 630-2; ıslah/sementasyon/otomat/rulman ISO 683-1/-2/-3/-4/-17; takım ISO 4957; paslanmaz ISO 15510 + ISO 16143; dökme demir ISO 185 / ISO 1083; titanyum ISO 5832; bakır ISO 426-2/427/428; nikel ISO 9722; plastik ISO 1043-1. Deney yöntemi: ISO 6892-1 / ISO 527.
+- **Kaplamalarda MIL / AMS / ISO / ASTM tablosu** (ör. eloksal MIL-PRF-8625 / ISO 7599, sert eloksal ISO 10074, fosfat MIL-DTL-16232 / TT-C-490 / ISO 9717, brünür MIL-DTL-13924 / ISO 11408, akımsız nikel AMS 2404 / MIL-DTL-32119 / ISO 4527, çinko QQ-Z-325 → ASTM B633 / ISO 2081).
+- **⑤ Tüm kodlar ve eşdeğerler**: seçilen malzeme için AA/EN/ISO/W.Nr/UNS/ASTM/JIS/temper/deney ve kaplama kodları; her satırda “Doğrula” bağlantısı.
+- Arama ISO adı, ISO 15510 numarası ve JIS ile de çalışır (SUS304, A6061, SCM440, S45C, AW-Al Mg1SiCu, ISO 1083/JS/400-15).
+
 ## v1.9 – Malzeme aileleri
 - Malzeme seçimi tek sekmede üç sütun: **aile → seri/grup → malzeme**. Aileler: Alüminyum, Çelik ve dökme demir, Paslanmaz, **Titanyum** (Grade 2, Grade 5), **Bakır alaşımları** (Cu-ETP, CuZn39Pb3/Ms58, CuSn8, CuAl10Ni5Fe4), **Nikel alaşımları** (Inconel 718, 625, Monel 400), **Mühendislik plastikleri** (PA6G/kestamit, POM-C, PE-UHMW, PTFE, PEEK).
 - Her yeni malzemede ürün şekline göre standart (DIN 17860/17862, AMS, EN 1652/12163/12164, EN 15860) ve ASTM (B265/B348, B150, B16, B164, B443/B446, B637 …), UNS, büküm bilgisi ve kaynak.

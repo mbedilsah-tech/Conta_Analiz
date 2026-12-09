@@ -181,7 +181,7 @@
     const out = [];
     const ekle = (m, al, neden) => { if (!out.some(x => x.m === m)) out.push({ m, al, neden }); };
     for (const m of V.ALUMINYUM) {
-      const anah = [m.kod, 'AA' + m.kod, m.en, m.sembol, m.wnr, 'A9' + m.kod.replace(/\D/g, ''), 'UNSA9' + m.kod.replace(/\D/g, '')];
+      const anah = [m.kod, 'AA' + m.kod, m.en, m.sembol, m.wnr, 'A9' + m.kod.replace(/\D/g, ''), 'UNSA9' + m.kod.replace(/\D/g, ''), ...(g.KODLAR ? g.KODLAR.aramaAnahtar(m, true) : [])];
       const h = anah.find(a => a && a !== '—' && n(a) === Q) || anah.find(a => a && a !== '—' && n(a).length > 3 && Q.length > 3 && n(a).startsWith(Q));
       if (h) ekle(m, true, h === m.kod ? 'AA ' + m.kod : h);
     }
@@ -193,7 +193,7 @@
     for (const m of V.CELIK) {
       const f = CE_FORM[m.kod] || {};
       const astmMetin = ['buk', 'dolu', 'profil', 'dokum'].map(k => f[k] ? f[k][1] : '').join(' ');
-      const anah = [m.kod, m.wnr, m.aisi, ...String(m.aisi || '').split(' · '), (CE_UNS[m.kod] || '').split(' ')[0], ...(m.ara || [])];
+      const anah = [m.kod, m.wnr, m.aisi, ...String(m.aisi || '').split(' · '), (CE_UNS[m.kod] || '').split(' ')[0], ...(m.ara || []), ...(g.KODLAR ? g.KODLAR.aramaAnahtar(m, false) : [])];
       const Q2 = Q.replace(/^UNS/, '');
       let h = anah.find(a => a && a !== '—' && (n(a) === Q || n(a) === Q2 || n(a).replace(/^UNS/, '') === Q2))
         || (Q.length > 3 ? anah.find(a => a && a !== '—' && n(a).length > 3 && n(a).startsWith(Q)) : null);
