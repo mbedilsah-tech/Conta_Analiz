@@ -38,7 +38,7 @@
     tedSekme: 'ankara', kvAcik: null,
     // Modüller
     modul: 'ana',
-    mSekme: 'al', alSeri: '6', mForm: 'dolu', mKap: '', celikGrup: 'yapi', alSec: '6082', celikSec: 'S355J2', alOzellik: 'Rp', celikOzellik: 'Rp',
+    mSekme: 'malz', mAile: 'al', alSeri: '6', mForm: 'dolu', mKap: '', celikGrup: 'yapi', alSec: '6082', celikSec: 'S355J2', alOzellik: 'Rp', celikOzellik: 'Rp',
     agSekil: 'levha', agA: 200, agB: 100, agT: 10, agD: 40, agL: 100, agEt: 3,
     kTaban: 'al', ist_iletken: false, ist_asinma: false, ist_disOrtam: false, ist_renk: false, ist_boyut: false, ist_ucuz: false,
     notMalz: '6082', notUrun: 'cubuk', notKap: 'eloksal', notMaske: true, notSonra: true, notTol: true, notKenar: true, notRohs: false, notDil2: 'tr',
@@ -90,7 +90,7 @@
   // ---------------- Bağlama ----------------
   const YAPISAL = ['dHareket', 'dKonum', 'tip', 'sekil', 'emi', 'mod', 'hareket', 'yon', 'malz', 'kanalda', 'spec', 'notDil', 'oYol', 'ozelOring', 'ayarDetay', 'arayuz', 'kolayMod', 'tedSekme', 'kkTip',
     'modul', 'mSekme', 'alSeri', 'celikGrup', 'alSec', 'celikSec', 'alOzellik', 'celikOzellik', 'agSekil', 'kTaban', 'ist_iletken', 'ist_asinma', 'ist_disOrtam', 'ist_renk', 'ist_boyut', 'ist_ucuz',
-    'notMalz', 'notUrun', 'notKap', 'notMaske', 'notSonra', 'notTol', 'notKenar', 'notRohs', 'notDil2', 'civSekme', 'civM', 'civSinif', 'civMu', 'civKarsi', 'civTip', 'civKap', 'civKilit', 'civDil', 'tSekme', 'szSekme', 'grSekil', 'grSeviye', 'tTip', 'tHarf', 'tKalite', 'gelSinif', 'gelGeo', 'astmGrup', 'mForm', 'mKap'];
+    'notMalz', 'notUrun', 'notKap', 'notMaske', 'notSonra', 'notTol', 'notKenar', 'notRohs', 'notDil2', 'civSekme', 'civM', 'civSinif', 'civMu', 'civKarsi', 'civTip', 'civKap', 'civKilit', 'civDil', 'tSekme', 'szSekme', 'grSekil', 'grSeviye', 'tTip', 'tHarf', 'tKalite', 'gelSinif', 'gelGeo', 'astmGrup', 'mForm', 'mKap', 'mAile'];
   const yapisalMi = k => YAPISAL.includes(k) || String(k).startsWith('sp_');
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-bind] > button');

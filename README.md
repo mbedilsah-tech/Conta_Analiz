@@ -53,6 +53,12 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v1.9 – Malzeme aileleri
+- Malzeme seçimi tek sekmede üç sütun: **aile → seri/grup → malzeme**. Aileler: Alüminyum, Çelik ve dökme demir, Paslanmaz, **Titanyum** (Grade 2, Grade 5), **Bakır alaşımları** (Cu-ETP, CuZn39Pb3/Ms58, CuSn8, CuAl10Ni5Fe4), **Nikel alaşımları** (Inconel 718, 625, Monel 400), **Mühendislik plastikleri** (PA6G/kestamit, POM-C, PE-UHMW, PTFE, PEEK).
+- Her yeni malzemede ürün şekline göre standart (DIN 17860/17862, AMS, EN 1652/12163/12164, EN 15860) ve ASTM (B265/B348, B150, B16, B164, B443/B446, B637 …), UNS, büküm bilgisi ve kaynak.
+- Ailelere uygun yüzey işlemi önerisi (titanyum anodizasyonu AMS 2488, bakırda kalay/gümüş/nikel kaplama).
+- Koddan arama: “kestamit”, “delrin”, “teflon”, “Ms58”, “Ti6Al4V”, “B348”, “N07718” gibi adlarla da bulur.
+
 ## v1.8 – Adım adım malzeme seçimi
 - **① Seri / grup → alaşım:** Solda seriler (1xxx…7xxx) veya çelik grupları, sağda o serinin tüm malzemeleri; her satırda bulunurluk, kaynak, işleme, büküm puanı ve Rp.
 - **② Üretim şekli:** Büküm (sac/levha), doludan işleme (plaka/çubuk) veya profil. Seçime göre EN ürün standardı (EN 485, EN 754, EN 755, EN 10025-2 + EN 10029/10051/10060/10277, EN 10088-2/-3 …), önerilen temper ve ASTM standardı (B209/B211/B221, A240/A276/A479 …) çıkar. Malzeme o şekilde yaygın değilse uyarır.

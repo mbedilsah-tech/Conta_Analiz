@@ -142,7 +142,9 @@
     }
     const f = CE_FORM[m.kod] || {};
     const d = f[form] || f.dokum || f[(f.var || 'dolu').split(' ')[0]] || [m.std, (m.aisi ? 'AISI/ASTM ' + m.aisi : '—')];
-    return { en: d[0], enKisa: m.std, astm: d[1], uns: 'UNS ' + (CE_UNS[m.kod] || '—'), ref: 'enCelikUrun', temper: '', varMi: varMi(m, al, form) || f.var === 'dokum' };
+    const ai = (V.CELIK_GRUP.find(x => x.id === m.gid) || {}).aile;
+    const ref = ai === 'plastik' ? 'en15860' : ai === 'celik' || ai === 'paslanmaz' || !ai ? 'enCelikUrun' : m.ref;
+    return { en: d[0], enKisa: m.std, astm: d[1], uns: 'UNS ' + (CE_UNS[m.kod] || '—'), ref, temper: '', varMi: varMi(m, al, form) || f.var === 'dokum' };
   }
 
   // Teknik resim notu: malzeme + ürün standardı
@@ -154,7 +156,17 @@
       return en ? `MATERIAL: ${m.en}-${tmp} [${m.sembol}] PER EN 573-3, ${st} (EQUIV. AA ${m.kod}-${tmp}, ${u.astm.replace(/^.*?(ASTM B\d+).*$/, '$1')}).`
         : `MALZEME: ${m.en}-${tmp} [${m.sembol}] – EN 573-3, ${st} (EŞDEĞER AA ${m.kod}-${tmp}, ${u.astm.replace(/^.*?(ASTM B\d+).*$/, '$1')}).`;
     }
-    const pas = m.grup.startsWith('Paslanmaz');
+    const grp = (V.CELIK_GRUP.find(x => x.id === m.gid) || {}).aile;
+    if (grp && grp !== 'celik' && grp !== 'paslanmaz') {
+      const u2 = urun(m, al, form);
+      if (grp === 'plastik') return en ? `MATERIAL: ${m.kod} SEMI-FINISHED PRODUCT PER EN 15860.` : `MALZEME: ${m.kod} (${m.grup.replace(' (', ', ').replace(')', '').toLocaleUpperCase('tr')}) – EN 15860 YARI MAMUL.`;
+      const ast = (u2.astm || '').split(' · ')[0].replace(/\s*\(.*?\)/g, '').trim();
+      const uns = (CE_UNS[m.kod] || '');
+      const enS = grp === 'bakir' ? (u2.en || '').split(' (')[0] : '';
+      return en ? `MATERIAL: ${m.kod.toUpperCase()} (${m.wnr}${uns ? ', UNS ' + uns : ''}) PER ${[enS, ast].filter(Boolean).join(' / ')}.`
+        : `MALZEME: ${m.kod.toUpperCase()} (${m.wnr}${uns ? ', UNS ' + uns : ''}) – ${[enS, ast].filter(Boolean).join(' / ')}.`;
+    }
+    const pas = /^1\.4/.test(m.kod);
     const ad = pas ? `${m.wnr} (${m.kod})` : `${m.kod} (${m.wnr})`;
     const durum = m.kod === '42CrMo4' || m.kod === '25CrMo4' || m.kod === '34CrNiMo6' || m.kod === '51CrV4' ? '+QT' : m.kod === 'C45' ? '+N' : m.kod === '1.4542' ? '+P800' : '';
     const astmK = (u.astm || '').split(/ · | \/ /)[0].replace(/\s*\(≈\)/, '');
@@ -181,15 +193,17 @@
     for (const m of V.CELIK) {
       const f = CE_FORM[m.kod] || {};
       const astmMetin = ['buk', 'dolu', 'profil', 'dokum'].map(k => f[k] ? f[k][1] : '').join(' ');
-      const anah = [m.kod, m.wnr, m.aisi, (CE_UNS[m.kod] || '').split(' ')[0]];
-      let h = anah.find(a => a && a !== '—' && (n(a) === Q || n(a).replace(/^≈/, '') === Q));
+      const anah = [m.kod, m.wnr, m.aisi, ...String(m.aisi || '').split(' · '), (CE_UNS[m.kod] || '').split(' ')[0], ...(m.ara || [])];
+      const Q2 = Q.replace(/^UNS/, '');
+      let h = anah.find(a => a && a !== '—' && (n(a) === Q || n(a) === Q2 || n(a).replace(/^UNS/, '') === Q2))
+        || (Q.length > 3 ? anah.find(a => a && a !== '—' && n(a).length > 3 && n(a).startsWith(Q)) : null);
       if (!h && g.KSPEC) {
         const k = g.KSPEC.KALITE.find(x => x.kart === m.kod && [x.ad, x.uns, ...x.a].some(a => a && n(a) === Q));
         if (k) h = k.ad + ' (UNS ' + k.uns + ')';
       }
       if (!h) {
-        const ham = String(q).toUpperCase().match(/^\s*(?:ASTM|ASME)?\s*(?:S?A)\s*-?\s*(\d{2,4})(?:\s*\/\s*S?A?\s*\d{2,4}M)?M?(?:\s*-\s*\d{2}[A-Z]?)?\b\s*(.*)$/);
-        const sp = ham ? [null, 'A' + ham[1], n(ham[2])] : null;
+        const ham = String(q).toUpperCase().match(/^\s*(?:ASTM|ASME)?\s*(S?A|B)\s*-?\s*(\d{2,4})(?:\s*\/\s*S?[AB]?\s*\d{2,4}M)?M?(?:\s*-\s*\d{2}[A-Z]?)?\b\s*(.*)$/);
+        const sp = ham ? [null, ham[1].replace(/^SA/, 'A') + ham[2], n(ham[3])] : null;
         if (sp && new RegExp('\\b' + sp[1] + '\\b').test(astmMetin.toUpperCase().replace(/ASTM /g, ''))) {
           const tip = sp[2].replace(/^(TYPE|TP|GR|GRADE)/, '');
           if (!tip || n(astmMetin).includes(tip) || n(m.aisi || '').includes(tip) || n(m.kod) === tip) h = 'ASTM ' + sp[1] + (tip ? ' ' + tip : '');

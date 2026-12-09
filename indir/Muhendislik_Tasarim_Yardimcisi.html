@@ -524,6 +524,19 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
 .ara-k span { font-size: 12px; color: var(--muted); } .ara-k em { font-style: normal; font-size: 11px; color: var(--accent); }
 .ara-k:hover, .msec-liste button:hover, .msec-sol button:hover { border-color: var(--accent); }
 
+/* v1.9 – üç sütun: aile → grup → malzeme */
+.msec.msec3 { grid-template-columns: minmax(170px, 210px) minmax(170px, 220px) 1fr; }
+.msec-aile { display: flex; flex-direction: column; gap: 6px; }
+.msec-aile button { text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 10px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; color: var(--ink); }
+.msec-aile button span { font-size: 12px; color: var(--muted); }
+.msec-aile button em { font-style: normal; font-size: 12px; color: var(--accent); }
+.msec-aile button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+.msec-aile button.on span, .msec-aile button.on em { color: #fff; opacity: .85; }
+.msec-aile button:hover { border-color: var(--accent); }
+.msec3 .msec-liste { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+@media (max-width: 980px) { .msec.msec3 { grid-template-columns: minmax(160px, 200px) 1fr; } .msec3 .msec-sag { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .msec.msec3 { grid-template-columns: 1fr; } .msec-aile { flex-direction: row; overflow-x: auto; } .msec-aile button { min-width: 150px; } }
+
 </style>
 </head>
 <body>
@@ -532,7 +545,7 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
       <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg>
       <div>
         <h1>Mühendislik Tasarım Yardımcısı</h1>
-        <span class="sub" id="altBaslik">Conta · Malzeme ve kaplama · Cıvata ve tork · Tolerans · Sızdırmazlık · v1.8</span>
+        <span class="sub" id="altBaslik">Conta · Malzeme ve kaplama · Cıvata ve tork · Tolerans · Sızdırmazlık · v1.9</span>
       </div>
     </div>
     <div class="topright"><button class="gear anabtn" data-modul-git="ana">⌂ Ana menü</button><div class="seg modsec" data-bind="arayuz"><button data-v="kolay">Kolay mod</button><button data-v="uzman">Uzman mod</button></div><div class="ozet" id="ozet"></div><button class="gear" id="ayarAc" title="Ayarlar">⚙ Ayarlar</button></div>
@@ -2610,12 +2623,12 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
       const k = e.target.closest('[data-kart-git]');
       if (k) {
         const s = U().S(); const C = g.MVERI.CELIK; const c = C.find(x => x.kod === k.dataset.kartGit); if (!c) return;
-        s.mSekme = 'celik'; s.celikGrup = c.gid; s.celikSec = c.kod; U().changed(true); window.scrollTo(0, 0); return;
+        s.mSekme = 'malz'; s.mAile = g.aileOf ? g.aileOf(c) : 'celik'; s.celikGrup = c.gid; s.celikSec = c.kod; U().changed(true); window.scrollTo(0, 0); return;
       }
       const a = e.target.closest('[data-al-git]');
       if (a) {
         const s = U().S(); const m = g.MVERI.ALUMINYUM.find(x => x.kod === a.dataset.alGit); if (!m) return;
-        s.mSekme = 'al'; s.alSeri = String(m.seri); s.alSec = m.kod; U().changed(true); window.scrollTo(0, 0); return;
+        s.mSekme = 'malz'; s.mAile = 'al'; s.alSeri = String(m.seri); s.alSec = m.kod; U().changed(true); window.scrollTo(0, 0); return;
       }
       const p = e.target.closest('[data-kap-git]');
       if (p) {
@@ -2778,7 +2791,9 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
     }
     const f = CE_FORM[m.kod] || {};
     const d = f[form] || f.dokum || f[(f.var || 'dolu').split(' ')[0]] || [m.std, (m.aisi ? 'AISI/ASTM ' + m.aisi : '—')];
-    return { en: d[0], enKisa: m.std, astm: d[1], uns: 'UNS ' + (CE_UNS[m.kod] || '—'), ref: 'enCelikUrun', temper: '', varMi: varMi(m, al, form) || f.var === 'dokum' };
+    const ai = (V.CELIK_GRUP.find(x => x.id === m.gid) || {}).aile;
+    const ref = ai === 'plastik' ? 'en15860' : ai === 'celik' || ai === 'paslanmaz' || !ai ? 'enCelikUrun' : m.ref;
+    return { en: d[0], enKisa: m.std, astm: d[1], uns: 'UNS ' + (CE_UNS[m.kod] || '—'), ref, temper: '', varMi: varMi(m, al, form) || f.var === 'dokum' };
   }
 
   // Teknik resim notu: malzeme + ürün standardı
@@ -2790,7 +2805,17 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
       return en ? `MATERIAL: ${m.en}-${tmp} [${m.sembol}] PER EN 573-3, ${st} (EQUIV. AA ${m.kod}-${tmp}, ${u.astm.replace(/^.*?(ASTM B\d+).*$/, '$1')}).`
         : `MALZEME: ${m.en}-${tmp} [${m.sembol}] – EN 573-3, ${st} (EŞDEĞER AA ${m.kod}-${tmp}, ${u.astm.replace(/^.*?(ASTM B\d+).*$/, '$1')}).`;
     }
-    const pas = m.grup.startsWith('Paslanmaz');
+    const grp = (V.CELIK_GRUP.find(x => x.id === m.gid) || {}).aile;
+    if (grp && grp !== 'celik' && grp !== 'paslanmaz') {
+      const u2 = urun(m, al, form);
+      if (grp === 'plastik') return en ? `MATERIAL: ${m.kod} SEMI-FINISHED PRODUCT PER EN 15860.` : `MALZEME: ${m.kod} (${m.grup.replace(' (', ', ').replace(')', '').toLocaleUpperCase('tr')}) – EN 15860 YARI MAMUL.`;
+      const ast = (u2.astm || '').split(' · ')[0].replace(/\s*\(.*?\)/g, '').trim();
+      const uns = (CE_UNS[m.kod] || '');
+      const enS = grp === 'bakir' ? (u2.en || '').split(' (')[0] : '';
+      return en ? `MATERIAL: ${m.kod.toUpperCase()} (${m.wnr}${uns ? ', UNS ' + uns : ''}) PER ${[enS, ast].filter(Boolean).join(' / ')}.`
+        : `MALZEME: ${m.kod.toUpperCase()} (${m.wnr}${uns ? ', UNS ' + uns : ''}) – ${[enS, ast].filter(Boolean).join(' / ')}.`;
+    }
+    const pas = /^1\.4/.test(m.kod);
     const ad = pas ? `${m.wnr} (${m.kod})` : `${m.kod} (${m.wnr})`;
     const durum = m.kod === '42CrMo4' || m.kod === '25CrMo4' || m.kod === '34CrNiMo6' || m.kod === '51CrV4' ? '+QT' : m.kod === 'C45' ? '+N' : m.kod === '1.4542' ? '+P800' : '';
     const astmK = (u.astm || '').split(/ · | \/ /)[0].replace(/\s*\(≈\)/, '');
@@ -2817,15 +2842,17 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
     for (const m of V.CELIK) {
       const f = CE_FORM[m.kod] || {};
       const astmMetin = ['buk', 'dolu', 'profil', 'dokum'].map(k => f[k] ? f[k][1] : '').join(' ');
-      const anah = [m.kod, m.wnr, m.aisi, (CE_UNS[m.kod] || '').split(' ')[0]];
-      let h = anah.find(a => a && a !== '—' && (n(a) === Q || n(a).replace(/^≈/, '') === Q));
+      const anah = [m.kod, m.wnr, m.aisi, ...String(m.aisi || '').split(' · '), (CE_UNS[m.kod] || '').split(' ')[0], ...(m.ara || [])];
+      const Q2 = Q.replace(/^UNS/, '');
+      let h = anah.find(a => a && a !== '—' && (n(a) === Q || n(a) === Q2 || n(a).replace(/^UNS/, '') === Q2))
+        || (Q.length > 3 ? anah.find(a => a && a !== '—' && n(a).length > 3 && n(a).startsWith(Q)) : null);
       if (!h && g.KSPEC) {
         const k = g.KSPEC.KALITE.find(x => x.kart === m.kod && [x.ad, x.uns, ...x.a].some(a => a && n(a) === Q));
         if (k) h = k.ad + ' (UNS ' + k.uns + ')';
       }
       if (!h) {
-        const ham = String(q).toUpperCase().match(/^\s*(?:ASTM|ASME)?\s*(?:S?A)\s*-?\s*(\d{2,4})(?:\s*\/\s*S?A?\s*\d{2,4}M)?M?(?:\s*-\s*\d{2}[A-Z]?)?\b\s*(.*)$/);
-        const sp = ham ? [null, 'A' + ham[1], n(ham[2])] : null;
+        const ham = String(q).toUpperCase().match(/^\s*(?:ASTM|ASME)?\s*(S?A|B)\s*-?\s*(\d{2,4})(?:\s*\/\s*S?[AB]?\s*\d{2,4}M)?M?(?:\s*-\s*\d{2}[A-Z]?)?\b\s*(.*)$/);
+        const sp = ham ? [null, ham[1].replace(/^SA/, 'A') + ham[2], n(ham[3])] : null;
         if (sp && new RegExp('\\b' + sp[1] + '\\b').test(astmMetin.toUpperCase().replace(/ASTM /g, ''))) {
           const tip = sp[2].replace(/^(TYPE|TP|GR|GRADE)/, '');
           if (!tip || n(astmMetin).includes(tip) || n(m.aisi || '').includes(tip) || n(m.kod) === tip) h = 'ASTM ' + sp[1] + (tip ? ' ' + tip : '');
@@ -2837,6 +2864,151 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
   }
 
   g.MFORM = { FORM, AL_VAR, AL_TEMPER, CE_FORM, CE_UNS, varMi, formlar, urun, malzNot, ara };
+  if (g.DATA) Object.assign(g.DATA.REF, V.REF2);
+})(window);
+
+</script>
+  <script>
+// Conta Analiz – Malzeme aileleri v1.9: titanyum, bakır alaşımları, nikel alaşımları,
+// mühendislik plastikleri (kestamit / PA6G, POM-C, PE-UHMW, PTFE, PEEK).
+// Yeni malzemeler çelik listesiyle aynı yapıda V.CELIK'e eklenir; aile bilgisi CELIK_GRUP'ta tutulur.
+(function (g) {
+  const V = g.MVERI;
+  const MF = g.MFORM;
+
+  Object.assign(V.REF2, {
+    tiGr2: { kisa: 'Titanyum Grade 2', ad: 'Online Metals – Titanyum Grade 2 (UNS R50400): ASTM B265 / B348 / B338; tipik Rm 62,4 ksi, Rp 49,3 ksi.', url: 'https://www.onlinemetals.com/en/product-guide/alloy/Grade%202' },
+    tiGr5: { kisa: 'voestalpine Ti Grade 5', ad: 'voestalpine – Titanyum Grade 5 (Ti6Al4V, 3.7165): yoğunluk 4,45 g/cm³, ısıl iletkenlik 7,1 W/m·K, genleşme 8,6·10⁻⁶/K, Rp0,2 830–1000 MPa, A ≥ %10; DIN 17851/17860/17862/17864, ASTM B265/B348/B381/F136, AMS 4911/4928.', url: 'https://www.voestalpine.com/specialtymetals/eu/en/titanium-grade-5-3-7165-3-7164/' },
+    cw614: { kisa: 'EN 12164 pirinç çubuk', ad: 'EN 12164 – talaşlı işleme çubukları: CuZn39Pb3 / CuZn40Pb2 R430 durumunda Rm ≥ 430, Rp0,2 ≥ 220 MPa (Ø 2–60 mm).', url: 'https://color-metal.ro/en/mechanical-properties-copper-alloy-bars' },
+    cw307: { kisa: 'CW307G alüminyum bronzu', ad: 'CuAl10Ni5Fe4 (CW307G, UNS C63000): R680 Rm ≥ 680, Rp0,2 ≥ 320 MPa, A ≥ %10 (EN 12163); yoğunluk 7,58 g/cm³, E 115 GPa, ısıl iletkenlik 37,7 W/m·K (Aalco); ASTM B150.', url: 'https://www.metalcentergroup.fi/media/p5npbvz4/cw307g_bars_rods.pdf' },
+    cuUns: { kisa: 'Wieland malzeme eşdeğerleri', ad: 'Wieland – EN / UNS eşdeğer listesi: Cu-ETP CW004A = C11000, CuSn8 CW453K = C52100, CuSn6 CW452K = C51900.', url: 'https://www.wieland.com/en/resources/safety-data-sheets' },
+    niHb: { kisa: 'Special Metals nikel alaşımları', ad: 'Special Metals – INCONEL 718 (UNS N07718, W.Nr 2.4668), INCONEL 625 (N06625, 2.4856), MONEL 400 (N04400, 2.4360) teknik bültenleri ve el kitabı; Monel 400 tavlı: Rm 517–620, Rp 172–345 MPa.', url: 'https://www.specialmetals.com/documents/nickel-alloy-handbook.pdf' },
+    ni718: { kisa: 'INCONEL 718 bülteni', ad: 'Special Metals – INCONEL alloy 718: çözeltiye alma + yaşlandırma ile kullanılır, −253…705 °C; AMS 5596 (sac), AMS 5662/5663 (çubuk, dövme).', url: 'https://www.specialmetals.com/documents/technical-bulletins/inconel/inconel-alloy-718.pdf' },
+    niKey: { kisa: 'Corrotherm nikel alaşımları', ad: 'Corrotherm – tavlı hâl tipik değerleri: INCONEL 625 Rm 120–140 ksi, Rp 60–75 ksi; MONEL 400 Rm 75–85 ksi, Rp 25–45 ksi.', url: 'https://www.corrotherm.co.uk/grades/nilo' },
+    pa6g: { kisa: 'Döküm naylon PA6G', ad: 'Smith Metal – Cast Nylon (PA6G) veri sayfası: yoğunluk 1,15 g/cm³, akmada çekme 75 MPa, sürekli −40…+110 °C, kısa süre 170 °C; Röchling Sustaglide PA6G: E 3400 MPa, ısıl iletkenlik 0,25 W/m·K, genleşme 80·10⁻⁶/K.', url: 'https://www.smithmetal.com/pdf/plastics/cast-nylon.pdf' },
+    pa6gSu: { kisa: 'PA6G su emme', ad: 'Nylacast PA6 – doymuş su emme %7, ısıl iletkenlik 0,26 W/m·K, sürekli kullanım 100 / −40 °C.', url: 'https://www.knowde.com/stores/nylacast/products/nylacast-pa-6-natural' },
+    pomC: { kisa: 'TECAFORM AH (POM-C)', ad: 'Ensinger TECAFORM AH (POM-C) veri sayfası – akmada çekme 67 MPa (DIN EN ISO 527-2).', url: 'https://es.slideshare.net/mandalika3/pom-properties-data-sheettecaformahblackensinger' },
+    peek: { kisa: 'Ensinger PEEK', ad: 'Ensinger TECAPEEK – sürekli kullanım 250–260 °C, kısa süre 300 °C, çekme dayanımı 116 MPa.', url: 'https://www.ensingerplastics.com/en/thermoplastic-materials/peek-plastic' },
+    apso: { kisa: 'APSOplast teknik rehber', ad: 'APSOplast TechGuide – mühendislik plastiklerinin özellik tabloları (PE-UHMW aşınma indeksi = %100 referans, PTFE, PA6G, POM-C, PEEK karşılaştırmaları).', url: 'https://www.apsoparts.com/media/downloads/asset//std.lang.all/e_/en/APSOplast TechGuide_EN.pdf' },
+    en15860: { kisa: 'EN 15860', ad: 'EN 15860 – Termoplastik yarı mamuller (yuvarlak çubuk, boru çubuk, levha) talaşlı işleme için: şartlar ve deney yöntemleri.', url: 'https://knowledge.bsigroup.com/products/plastics-thermoplastic-semi-finished-products-for-machining-requirements-and-test-methods' }
+  });
+
+  // Aile tanımları
+  V.AILE = [
+    { id: 'al', ad: 'Alüminyum', ikon: '🟦', ozet: 'Hafif, iyi işlenir, eloksal alır' },
+    { id: 'celik', ad: 'Çelik ve dökme demir', ikon: '⬛', ozet: 'Yapı, ıslah, takım, döküm' },
+    { id: 'paslanmaz', ad: 'Paslanmaz çelik', ikon: '⬜', ozet: 'Ostenitik, martenzitik, dubleks' },
+    { id: 'titanyum', ad: 'Titanyum', ikon: '🟪', ozet: 'Çok hafif-dayanıklı, korozyona dayanıklı' },
+    { id: 'bakir', ad: 'Bakır alaşımları', ikon: '🟧', ozet: 'Bakır, pirinç, bronz' },
+    { id: 'nikel', ad: 'Nikel alaşımları', ikon: '🟫', ozet: 'Inconel, Monel – sıcaklık ve korozyon' },
+    { id: 'plastik', ad: 'Mühendislik plastikleri', ikon: '⚪', ozet: 'Kestamit, POM, PE, PTFE, PEEK' }
+  ];
+  const PAS = ['ostenitik', 'kolay', 'ferritik', 'martenzit', 'dubleks', 'cokelme'];
+  V.CELIK_GRUP.forEach(x => { if (!x.aile) x.aile = PAS.includes(x.id) ? 'paslanmaz' : 'celik'; });
+  V.CELIK_GRUP.push(
+    { id: 'ti', aile: 'titanyum', g: 'Titanyum ve alaşımları', ozet: 'Grade 2 saf titanyum, Grade 5 Ti6Al4V.', ornek: 'Grade 2, Grade 5' },
+    { id: 'cusaf', aile: 'bakir', g: 'Saf bakır', ozet: 'En yüksek elektrik ve ısı iletkenliği.', ornek: 'Cu-ETP (CW004A)' },
+    { id: 'pirinc', aile: 'bakir', g: 'Pirinç (Cu-Zn)', ozet: 'Çok kolay işlenir; armatür, rakor, bağlantı.', ornek: 'CuZn39Pb3 (CW614N)' },
+    { id: 'bronz', aile: 'bakir', g: 'Bronz (Cu-Sn, Cu-Al)', ozet: 'Burç, yatak, dişli; aşınma ve deniz suyu.', ornek: 'CuSn8, CuAl10Ni5Fe4' },
+    { id: 'nialas', aile: 'nikel', g: 'Nikel süper alaşımları', ozet: 'Yüksek sıcaklık ve agresif korozyon.', ornek: 'Inconel 718, 625, Monel 400' },
+    { id: 'pmuh', aile: 'plastik', g: 'Mühendislik plastikleri', ozet: 'Kayma, aşınma, hafiflik; ≈ 80–110 °C.', ornek: 'PA6G (kestamit), POM-C, PE-UHMW' },
+    { id: 'pyuk', aile: 'plastik', g: 'Yüksek performans plastikleri', ozet: 'Kimyasal ve yüksek sıcaklık; 250 °C’ye kadar.', ornek: 'PTFE, PEEK' }
+  );
+
+  const yeni = [
+    // ---- Titanyum ----
+    { kod: 'Ti Grade 2', ara: ['titanyum', 'Grade 2', 'Gr2', 'CP2', 'R50400'], wnr: '3.7035', aisi: 'UNS R50400', gid: 'ti', grup: 'Saf titanyum (CP)', std: 'ASTM B265 / B348 · DIN 17850', ref: 'tiGr2', rho: 4.51, E: 105, Rm: 430, Rp: 340, A: 20, k: 17, cte: 8.6, tMax: 300,
+      p: { isl: 2, kay: 4, kor: 5, ist: 1, sek: 4 }, bul: 3, mal: 4, manyetik: false,
+      kullanim: 'Kimya ve deniz suyu ekipmanı, ısı değiştirici, kriyojenik kap, medikal olmayan hafif korozyon parçaları.', not: 'Saf (ticari saflıkta) titanyum. Korozyon dayanımı mükemmel, dayanım orta. Isıl iletkenlik değeri yaklaşıktır. İşlerken düşük devir, bol soğutma; talaş yangın riski vardır.' },
+    { kod: 'Ti Grade 5', ara: ['titanyum', 'Ti6Al4V', 'Ti-6Al-4V', 'Grade 5', 'Gr5', 'R56400'], wnr: '3.7165', aisi: 'UNS R56400 · Ti6Al4V', gid: 'ti', grup: 'Titanyum alaşımı (α-β)', std: 'ASTM B265 / B348 · AMS 4911 / 4928', ref: 'tiGr5', rho: 4.45, E: 114, Rm: 900, Rp: 830, A: 10, k: 7.1, cte: 8.6, tMax: 400,
+      p: { isl: 1, kay: 3, kor: 5, ist: 4, sek: 1 }, bul: 3, mal: 5, manyetik: false,
+      kullanim: 'Havacılık ve roket yapı parçaları, yüksek dayanımlı hafif bağlantı elemanları, motor parçaları, implant (ELI = Grade 23).', not: 'En yaygın titanyum alaşımı; özgül dayanımı çok yüksek, ~400 °C’ye kadar kullanılır. Rm ve Rp tavlı hâl alt sınırlarıdır. İşlemesi zordur (düşük ısıl iletkenlik → takım ısınır). Kaynağı koruyucu gaz altında yapılmalı.' },
+    // ---- Bakır alaşımları ----
+    { kod: 'Cu-ETP', ara: ['bakır', 'bakir', 'C101', 'C11000', 'E-Cu'], wnr: 'CW004A', aisi: 'UNS C11000', gid: 'cusaf', grup: 'Elektrolitik bakır', std: 'EN 13601 / EN 1652 / EN 12163', ref: 'cuUns', rho: 8.93, E: 127, Rm: 260, Rp: 200, A: 15, k: 390, cte: 17.0, tMax: 150,
+      p: { isl: 2, kay: 3, kor: 4, ist: 1, sek: 5 }, bul: 5, mal: 4, manyetik: false,
+      kullanim: 'Elektrik baraları, topraklama, ısı yayıcı, kontak, soğutma blokları.', not: 'Rm/Rp yarı sert hâl için yaklaşıktır (sertlik derecesine göre 200–360 MPa). İşlenirken talaş sarar, yapışır. Hidrojen içeren ortamda kaynak/sert lehimde gevrekleşebilir: o durumda Cu-OF veya Cu-DHP seçilir.' },
+    { kod: 'CuZn39Pb3', ara: ['pirinç', 'pirinc', 'Ms58', 'CZ121', 'C38500', 'C36000'], wnr: 'CW614N', aisi: 'UNS C38500 (≈ C36000)', gid: 'pirinc', grup: 'Otomat pirinci', std: 'EN 12164', ref: 'cw614', rho: 8.47, E: 97, Rm: 430, Rp: 220, A: 8, k: 113, cte: 20.9, tMax: 150,
+      p: { isl: 5, kay: 1, kor: 3, ist: 1, sek: 2 }, bul: 5, mal: 3, manyetik: false,
+      kullanim: 'Rakor, nipel, vana gövdesi, konnektör, seri torna parçaları, insert somun.', not: 'Talaşlı işlemede referans malzeme (işlenebilirlik indeksi en yüksek). Kurşun içerir: içme suyu ve RoHS kapsamında istisna/kurşunsuz alternatif kontrol edilmeli. Kaynaklanmaz; lehimlenebilir. Değerler R430 durumu alt sınırları.' },
+    { kod: 'CuSn8', ara: ['fosfor bronzu', 'bronz', 'PB104', 'C52100'], wnr: 'CW453K', aisi: 'UNS C52100', gid: 'bronz', grup: 'Fosfor bronzu', std: 'EN 12163 / EN 1652', ref: 'cuUns', rho: 8.8, E: 115, Rm: 450, Rp: 300, A: 20, k: 67, cte: 18.5, tMax: 200,
+      p: { isl: 3, kay: 2, kor: 4, ist: 1, sek: 3 }, bul: 4, mal: 4, manyetik: false,
+      kullanim: 'Kaymalı yatak ve burç, yay ve kontak şeridi, aşınma plakası.', not: 'Aşınma ve yorulma dayanımı iyi bronz. Rm/Rp yarı sert çubuk için yaklaşık değerlerdir (doğrulanmamış, sertlik durumuna göre değişir). Döküm burçlarda çoğunlukla CuSn12 (CC483K) kullanılır.' },
+    { kod: 'CuAl10Ni5Fe4', ara: ['alüminyum bronzu', 'bronz', 'CA104', 'C63000', 'NAB'], wnr: 'CW307G', aisi: 'UNS C63000', gid: 'bronz', grup: 'Nikel-alüminyum bronzu', std: 'EN 12163 / EN 12165', ref: 'cw307', rho: 7.58, E: 115, Rm: 680, Rp: 320, A: 10, k: 37.7, cte: 17.0, tMax: 300,
+      p: { isl: 3, kay: 4, kor: 5, ist: 2, sek: 2 }, bul: 3, mal: 4, manyetik: false,
+      kullanim: 'Ağır yüklü burç ve yatak, sonsuz vida dişlisi, pompa ve valf parçası, deniz suyu ekipmanı, kıvılcım çıkarmayan alet.', not: 'Bakır alaşımları içinde en dayanıklılardan; deniz suyunda ve aşınmada çok iyi, klorür gerilmeli korozyonuna bağışık. Değerler R680 (Ø 10–120 mm) alt sınırları.' },
+    // ---- Nikel alaşımları ----
+    { kod: 'Inconel 718', ara: ['Inconel', 'IN718', '718', 'N07718'], wnr: '2.4668', aisi: 'UNS N07718', gid: 'nialas', grup: 'Yaşlandırma sertleşmeli Ni-Cr', std: 'AMS 5662 / 5663 · AMS 5596', ref: 'ni718', rho: 8.19, E: 200, Rm: 1275, Rp: 1035, A: 12, k: 11.4, cte: 13.0, tMax: 650,
+      p: { isl: 1, kay: 4, kor: 5, ist: 5, sek: 1 }, bul: 2, mal: 5, manyetik: false,
+      kullanim: 'Roket motoru ve türbin parçaları, yüksek sıcaklık cıvataları, kriyojenik tank bağlantıları.', not: 'Çözeltiye alma + yaşlandırma ile kullanılır. Rm/Rp yaşlandırılmış çubuk için AMS 5663 alt sınırına yakın değerlerdir (yaklaşık). Çok zor işlenir; kaynakta sonradan çatlamaya dayanıklıdır.' },
+    { kod: 'Inconel 625', ara: ['Inconel', 'IN625', '625', 'N06625'], wnr: '2.4856', aisi: 'UNS N06625', gid: 'nialas', grup: 'Katı eriyik Ni-Cr-Mo', std: 'ASTM B443 / B446 · AMS 5599 / 5666', ref: 'niKey', rho: 8.44, E: 205, Rm: 880, Rp: 460, A: 40, k: 9.8, cte: 12.8, tMax: 980,
+      p: { isl: 1, kay: 5, kor: 5, ist: 1, sek: 3 }, bul: 2, mal: 5, manyetik: false,
+      kullanim: 'Deniz suyu ve kimya ekipmanı, egzoz, körük, yüksek sıcaklıkta kaynaklı parçalar.', not: 'Tavlı hâlde bile yüksek dayanımlı; ısıl işlemle sertleşmez. Kaynak kabiliyeti ve korozyon dayanımı mükemmel.' },
+    { kod: 'Monel 400', ara: ['Monel', 'N04400'], wnr: '2.4360', aisi: 'UNS N04400', gid: 'nialas', grup: 'Nikel-bakır', std: 'ASTM B127 / B164', ref: 'niHb', rho: 8.80, E: 179, Rm: 550, Rp: 240, A: 40, k: 21.8, cte: 13.9, tMax: 480,
+      p: { isl: 2, kay: 4, kor: 5, ist: 1, sek: 4 }, bul: 2, mal: 5, manyetik: false,
+      kullanim: 'Deniz suyu pompa milleri, valf, hidroflorik asit ekipmanı, deniz bağlantı elemanları.', not: 'Deniz suyunda ve hidroflorik asitte çok iyi. Değerler tavlı hâl aralığının ortası. Kolay işlenen sürümü Monel R-405.' },
+    // ---- Plastikler (Rp: akmada çekme; E: GPa; tMax: sürekli kullanım) ----
+    { kod: 'PA6G', ara: ['kestamit', 'kestamid', 'PA6', 'naylon', 'nylon', 'poliamid', 'döküm naylon'], wnr: 'Kestamit', aisi: '—', gid: 'pmuh', grup: 'Döküm poliamid 6 (kestamit)', std: 'EN 15860', ref: 'pa6g', rho: 1.15, E: 3.4, Rm: 80, Rp: 75, A: 25, k: 0.25, cte: 80, tMax: 100,
+      p: { isl: 5, kay: 1, kor: 3, ist: 4, sek: 2 }, bul: 5, mal: 2, manyetik: false,
+      kullanim: 'Dişli, makara, kayma plakası, burç, kılavuz, tampon; hafif ve sessiz çalışan makine parçaları.', not: 'Türkiye’de “kestamit” adıyla bilinir. Nem çeker (doyunca ~%7): ölçü ve dayanım değişir, hassas toleranslı parçada pay bırakın veya POM-C seçin. MoS₂ (siyah) ve yağ katkılı türleri daha iyi kayar. Yapıştırılması zordur.' },
+    { kod: 'POM-C', ara: ['POM', 'delrin', 'asetal', 'poliasetal'], wnr: 'Poliasetal', aisi: '—', gid: 'pmuh', grup: 'Poliasetal kopolimer', std: 'EN 15860', ref: 'pomC', rho: 1.41, E: 2.8, Rm: 67, Rp: 67, A: 30, k: 0.31, cte: 110, tMax: 100,
+      p: { isl: 5, kay: 1, kor: 3, ist: 4, sek: 5 }, bul: 5, mal: 2, manyetik: false,
+      kullanim: 'Hassas ölçülü dişli, valf parçası, konnektör, fikstür, gıda makinesi parçaları.', not: 'Nem çekmez → ölçü kararlılığı kestamitten çok daha iyidir; çok iyi işlenir. Delrin bir POM-H (homopolimer) markasıdır. Asitlere dayanıksız. Akma dışındaki değerler tipik/yaklaşıktır.' },
+    { kod: 'PE-UHMW', ara: ['PE1000', 'UHMW', 'polietilen', 'PE'], wnr: 'PE 1000', aisi: '—', gid: 'pmuh', grup: 'Ultra yüksek molekül ağırlıklı polietilen', std: 'EN 15860', ref: 'apso', rho: 0.93, E: 0.7, Rm: 40, Rp: 20, A: 300, k: 0.4, cte: 200, tMax: 80,
+      p: { isl: 3, kay: 2, kor: 5, ist: 5, sek: 1 }, bul: 4, mal: 2, manyetik: false,
+      kullanim: 'Konveyör kılavuz ve aşınma şeritleri, silo astarı, darbe tamponu, gıda kesme tahtası.', not: 'Aşınmaya en dayanıklı plastiklerden; çok kaygan, darbeye dayanıklı. Dayanımı ve rijitliği düşük, ısıl genleşmesi çok yüksek. Değerler tipik/yaklaşıktır.' },
+    { kod: 'PTFE', ara: ['teflon', 'PTFE'], wnr: 'Teflon', aisi: '—', gid: 'pyuk', grup: 'Politetrafloroetilen', std: 'EN 15860', ref: 'apso', rho: 2.16, E: 0.6, Rm: 25, Rp: 12, A: 300, k: 0.25, cte: 120, tMax: 260,
+      p: { isl: 3, kay: 1, kor: 5, ist: 2, sek: 1 }, bul: 4, mal: 4, manyetik: false,
+      kullanim: 'Conta, sızdırmazlık halkası, kayma plakası, kimyasal hat parçaları, elektrik yalıtımı.', not: 'Neredeyse tüm kimyasallara dayanıklı, sürtünmesi en düşük plastik; −200…+260 °C. Yük altında akar (sürünme): sıkıştırılan contada gevşeme hesaba katılmalı. Cam/karbon/bronz dolgulu türleri daha dayanıklı. Değerler tipik/yaklaşıktır.' },
+    { kod: 'PEEK', ara: ['PEEK', 'polietereterketon'], wnr: 'Polietereterketon', aisi: '—', gid: 'pyuk', grup: 'Yüksek performans termoplastik', std: 'EN 15860', ref: 'peek', rho: 1.31, E: 4.2, Rm: 116, Rp: 110, A: 20, k: 0.25, cte: 50, tMax: 250,
+      p: { isl: 4, kay: 2, kor: 5, ist: 4, sek: 4 }, bul: 3, mal: 5, manyetik: false,
+      kullanim: 'Yüksek sıcaklık burç ve yatak, havacılık ve medikal parça, metal yerine hafif yapı parçası, yalıtkan bağlantı.', not: 'Sürekli 250–260 °C, kısa süre 300 °C. Dayanımı ve rijitliği en yüksek doldurulmamış plastiklerden; pahalıdır. Yoğunluk ve E tipik değerdir.' }
+  ];
+  yeni.forEach(m => { if (!V.CELIK.some(x => x.kod === m.kod)) V.CELIK.push(m); });
+  const SIRA = V.CELIK_GRUP.map(x => x.id);
+  V.CELIK.sort((a, b) => SIRA.indexOf(a.gid) - SIRA.indexOf(b.gid));
+
+  // Büküm bilgisi (yaklaşık; titanyumda kaynaklı genel kural)
+  const BK = {
+    'Ti Grade 2': [3, '≈ 2–2,5 t (tavlı sac, oda sıcaklığı) – yaklaşık', 'Geri yaylanma çeliğe göre büyüktür (düşük E). Kesin değeri ASTM B265 bükme deneyi şartından alın.'],
+    'Ti Grade 5': [1, '≈ 4,5–5 t; genelde sıcak şekillendirilir – yaklaşık', 'Oda sıcaklığında bükmesi zordur; büyük yarıçap veya sıcak şekillendirme gerekir.'],
+    'Cu-ETP': [5, '≈ 0–1 t (yumuşak / yarı sert)', 'Bara bükümü kolaydır; sert hâlde yarıçapı büyütün.'],
+    'CuZn39Pb3': [1, 'Bükme için uygun değil', 'Kurşunlu otomat pirinci; soğuk şekillendirmede çatlar.'],
+    'CuSn8': [4, '≈ 0,5–1 t (yumuşak / yarı sert şerit) – yaklaşık', 'Yay şeridi olarak bükülerek kullanılır.'],
+    'CuAl10Ni5Fe4': [1, 'Soğuk bükme önerilmez', 'Soğuk şekillendirmesi elverişsizdir; sıcak şekillendirilir.'],
+    'Inconel 718': [1, 'Yaşlandırılmış hâlde bükülmez', 'Çözeltiye alınmış hâlde bükülüp sonra yaşlandırılır.'],
+    'Inconel 625': [3, '≈ 1–2 t (tavlı) – yaklaşık', 'Yüksek pekleşme; güçlü pres gerekir.'],
+    'Monel 400': [4, '≈ 1 t (tavlı) – yaklaşık', 'Sünek; tavlı hâlde kolay bükülür.'],
+    'PA6G': [1, 'Bükülmez (talaşlı işlenir)', 'Isıtılarak sınırlı şekil verilebilir.'], 'POM-C': [1, 'Bükülmez (talaşlı işlenir)', ''],
+    'PE-UHMW': [2, 'İnce levha soğukta esnetilerek bükülebilir', 'Geri yaylanır; kalıcı şekil için ısıtılır.'], 'PTFE': [1, 'Bükülmez (talaşlı işlenir)', ''], 'PEEK': [1, 'Bükülmez (talaşlı işlenir)', '']
+  };
+  V.CELIK.forEach(m => { if (!m.buk && BK[m.kod]) { const b = BK[m.kod]; m.buk = { p: b[0], r: b[1], n: b[2], ref: m.ref }; m.p.buk = b[0]; } });
+
+  // Ürün şekline göre EN ve ASTM
+  Object.assign(MF.CE_FORM, {
+    'Ti Grade 2': { var: 'buk dolu', buk: ['DIN 17860 (sac, levha) · DIN 17850 (bileşim)', 'ASTM B265 Grade 2'], dolu: ['DIN 17862 (çubuk) · plaka DIN 17860', 'ASTM B348 Grade 2 (çubuk) · B265 (plaka)'] },
+    'Ti Grade 5': { var: 'buk dolu', buk: ['DIN 17860 · AMS 4911 (sac, levha)', 'ASTM B265 Grade 5'], dolu: ['DIN 17862 · AMS 4928 (çubuk) / AMS 4911 (plaka)', 'ASTM B348 Grade 5 (çubuk) · B265 (plaka)'] },
+    'Cu-ETP': { var: 'buk dolu profil', buk: ['EN 1652 (levha, sac, şerit)', 'ASTM B152 C11000'], dolu: ['EN 12163 (genel amaçlı çubuk)', 'ASTM B187 C11000'], profil: ['EN 13601 (elektrik baraları)', 'ASTM B187 C11000'] },
+    'CuZn39Pb3': { var: 'dolu', dolu: ['EN 12164 (talaşlı işleme çubuğu)', 'ASTM B16 C36000 (≈) / UNS C38500'] },
+    'CuSn8': { var: 'buk dolu', buk: ['EN 1652 (levha, şerit)', 'ASTM B103 C52100'], dolu: ['EN 12163 (çubuk)', 'ASTM B139 C52100'] },
+    'CuAl10Ni5Fe4': { var: 'dolu', dolu: ['EN 12163 (çubuk) · EN 12165 (dövme)', 'ASTM B150 C63000'] },
+    'Inconel 718': { var: 'buk dolu', buk: ['AMS 5596 / 5597 (sac, levha)', 'ASTM B670 · UNS N07718'], dolu: ['AMS 5662 / 5663 (çubuk, dövme)', 'ASTM B637 · UNS N07718'] },
+    'Inconel 625': { var: 'buk dolu', buk: ['AMS 5599 (sac, levha) · DIN 17750', 'ASTM B443 · UNS N06625'], dolu: ['AMS 5666 (çubuk) · DIN 17752', 'ASTM B446 · UNS N06625'] },
+    'Monel 400': { var: 'buk dolu', buk: ['DIN 17750 (sac, levha)', 'ASTM B127 · UNS N04400'], dolu: ['DIN 17752 (çubuk)', 'ASTM B164 · UNS N04400'] },
+    'PA6G': { var: 'dolu', dolu: ['EN 15860 (yarı mamul: çubuk, levha, boru çubuk)', 'Ticari ad ile sipariş edilir'] },
+    'POM-C': { var: 'dolu', dolu: ['EN 15860', 'Ticari ad ile sipariş edilir'] },
+    'PE-UHMW': { var: 'dolu buk', buk: ['EN 15860 (levha)', 'Ticari ad ile sipariş edilir'], dolu: ['EN 15860', 'Ticari ad ile sipariş edilir'] },
+    'PTFE': { var: 'dolu', dolu: ['EN 15860', 'Ticari ad ile sipariş edilir'] },
+    'PEEK': { var: 'dolu', dolu: ['EN 15860', 'Ticari ad ile sipariş edilir'] }
+  });
+  Object.assign(MF.CE_UNS, { 'Ti Grade 2': 'R50400', 'Ti Grade 5': 'R56400', 'Cu-ETP': 'C11000', 'CuZn39Pb3': 'C38500', 'CuSn8': 'C52100', 'CuAl10Ni5Fe4': 'C63000', 'Inconel 718': 'N07718', 'Inconel 625': 'N06625', 'Monel 400': 'N04400' });
+
+  // Aileye göre yüzey işlemi önerileri (kaplama listesinde olmayan aileler için)
+  V.AILE_KAP = {
+    titanyum: { metin: 'Titanyum genellikle kaplamasız kullanılır. Aşınma ve tutukluğu (galling) önlemek, renk kodlamak veya yüzeyi korumak için titanyum anodizasyonu (AMS 2488 Tip 2 / renkli Tip 3) uygulanır. Kaynak sonrası renk değişimi oksitlenme belirtisidir.', not: 'YÜZEY İŞLEMİ: AMS 2488 TİP 2 TİTANYUM ANODİZASYONU.' },
+    bakir: { metin: 'Bakır alaşımlarında elektrik teması için kalay (ASTM B545) veya gümüş (ASTM B700), korozyon ve aşınma için nikel (ASTM B689) kaplama yaygındır. Pirinç dekoratif parçalarda nikel + krom kaplanır.', not: 'YÜZEY İŞLEMİ: ASTM B545 KALAY KAPLAMA, MİN. 5 µm.' },
+    nikel: { metin: 'Nikel alaşımları kendiliğinden korozyona dayanıklıdır; genellikle kaplanmaz. Diş tutukluğunu önlemek için gümüş kaplama veya kuru film yağlayıcı uygulanabilir.', not: '' },
+    plastik: { metin: 'Plastikler genellikle kaplanmaz. Renk için boyalı (siyah) yarı mamul seçilir. Kayma için MoS₂ / yağ / PTFE katkılı türler tercih edilir.', not: '' }
+  };
   if (g.DATA) Object.assign(g.DATA.REF, V.REF2);
 })(window);
 
@@ -2920,21 +3092,26 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
     return en ? `MATERIAL: ${ad}${durum ? ' ' + durum : ''} PER ${m.std}.` : `MALZEME: ${ad}${durum ? ' ' + durum : ''} – ${m.std}.`;
   }
 
+  const aileOf = m => m.seri ? 'al' : ((V.CELIK_GRUP.find(x => x.id === m.gid) || {}).aile || 'celik');
+  g.aileOf = aileOf;
   // Malzeme kartı: EN / ASTM kodu, özellikler, puanlar
   function malzemeSecimKart(m, al, form) {
     const { f, esc, refs } = U();
     const MF = g.MFORM;
     const u = MF.urun(m, al, form);
-    const P = al ? [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['elk', 'Eloksal uygunluğu'], ['sek', 'Şekillendirme']] : [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['ist', 'Isıl işlem / sertleşme'], ['sek', 'Şekillendirme']];
-    const ad = al ? `${m.en} [${m.sembol}] · AA ${m.kod}` : `${m.kod} · ${m.wnr}${m.aisi ? ' · AISI ' + m.aisi : ''}`;
+    const aile = aileOf(m);
+    const P = al ? [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['elk', 'Eloksal uygunluğu'], ['sek', 'Şekillendirme']]
+      : aile === 'plastik' ? [['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Kimyasal dayanım'], ['ist', 'Aşınma / kayma'], ['sek', 'Ölçü kararlılığı'], ['kay', 'Yapıştırma / kaynak']]
+      : [['kay', 'Kaynak kabiliyeti'], ['isl', 'İşlenebilirlik (talaşlı)'], ['kor', 'Korozyon dayanımı'], ['ist', 'Isıl işlem / sertleşme'], ['sek', 'Şekillendirme']];
+    const ad = al ? `${m.en} [${m.sembol}] · AA ${m.kod}` : `${m.kod} · ${m.wnr}${m.aisi && m.aisi !== '—' ? (aile === 'celik' || aile === 'paslanmaz' ? ' · AISI ' : ' · ') + m.aisi : ''}`;
     const notTR = MF.malzNot(m, al, form, false), notEN = MF.malzNot(m, al, form, true);
     return `<div class="card mkart" id="mSonucKart">
       <h3>③ ${esc(ad)} <span class="small">· ${esc(al ? m.temper : m.grup)}</span></h3>
       <div class="kod-seridi">
-        <div><span>EN malzeme</span><b>${esc(al ? m.en + ' [' + m.sembol + ']' : m.kod + ' (' + m.wnr + ')')}</b><em>${esc(al ? 'EN 573-3' : m.std)}</em></div>
-        <div><span>EN ürün standardı</span><b>${esc(u.en)}</b>${u.temper ? `<em>Önerilen temper: ${esc(u.temper)}</em>` : ''}</div>
+        <div><span>${al || aile === 'celik' || aile === 'paslanmaz' || aile === 'bakir' ? 'EN malzeme' : 'Malzeme'}</span><b>${esc(al ? m.en + ' [' + m.sembol + ']' : m.kod + (aile === 'plastik' ? ' · ' + m.grup : ' (' + m.wnr + ')'))}</b><em>${esc(al ? 'EN 573-3' : m.std)}</em></div>
+        <div><span>${aile === 'titanyum' || aile === 'nikel' ? 'Ürün standardı (DIN / AMS)' : 'EN ürün standardı'}</span><b>${esc(u.en)}</b>${u.temper ? `<em>Önerilen temper: ${esc(u.temper)}</em>` : ''}</div>
         <div><span>ASTM</span><b>${esc(u.astm)}</b><em>${esc(u.uns)}</em></div>
-        <div><span>W.Nr</span><b>${esc(al ? m.wnr : (m.kod.startsWith('1.') || m.kod.startsWith('EN-') ? m.wnr : m.wnr))}</b></div>
+        <div><span>${/^\d\.\d{4}/.test(m.wnr) ? 'W.Nr' : /^C[WC]\d/.test(m.wnr) ? 'EN malzeme no' : 'Yaygın ad'}</span><b>${esc(m.wnr)}</b>${/^\d\.\d{4}/.test(m.kod) ? `<em>${esc(m.kod)}</em>` : ''}</div>
       </div>
       ${u.varMi ? '' : `<div class="warnbox">⚠ ${esc(al ? 'AA ' + m.kod : m.kod)} bu ürün şeklinde (${esc(g.MFORM.FORM.find(x => x[0] === form)?.[1] || form)}) piyasada yaygın değil. Uygun şekiller: ${esc(MF.formlar(m, al).map(x => (g.MFORM.FORM.find(y => y[0] === x) || [x, 'Döküm'])[1]).join(', '))}.</div>`}
       <div class="mkart-ic">
@@ -2953,7 +3130,8 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
           <p><b>Bilinmesi gereken:</b> ${esc(m.not)}</p>
           ${m.buk ? `<p class="bukum"><b>Büküm (soğuk bükme):</b> ${esc(m.buk.r)}. ${esc(m.buk.n)}</p>` : ''}
           ${m.sicak ? `<p><b>Sıcaklık:</b> ${esc(m.sicak)}</p>` : ''}
-          ${al ? '' : `<p><b>Manyetik:</b> ${m.manyetik ? 'Evet' : 'Hayır (ostenitik)'}</p>`}
+          ${aile === 'celik' || aile === 'paslanmaz' ? `<p><b>Manyetik:</b> ${m.manyetik ? 'Evet' : 'Hayır (ostenitik)'}</p>` : ''}
+          ${aile === 'plastik' ? '<p class="small"><b>Not:</b> Plastiklerde Rp = akmada çekme dayanımı, E = GPa cinsinden çekme modülü, sıcaklık = sürekli kullanım sınırı.</p>' : ''}
         </div>
         <div>
           <table class="puanlar">
@@ -2969,14 +3147,26 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
           <div class="mt">${kopyaBtn('mNot1')} <button class="mini" data-kopya="mNot1en">İngilizcesini kopyala</button></div>
         </div>
       </div>
-      ${refs((al ? [[m.refDeger || 'alProp', 'Tipik mekanik değerler.'], ['alSec', 'İşlenebilirlik, kaynak, korozyon ve eloksal karşılaştırması.'], ['en573', 'EN AW gösterimi ve kimyasal sembol.']] : [[m.ref, 'Malzeme standardı ve mekanik değerler.']]).concat([[u.ref, 'Ürün şekline göre EN standardı.']], al ? [['astmB209', 'ASTM ürün standartları.']] : [], m.buk ? [[m.buk.ref, 'Bükme yarıçapı / bükülebilirlik.']] : []))}
+      ${refs(((al ? [[m.refDeger || 'alProp', 'Tipik mekanik değerler.'], ['alSec', 'İşlenebilirlik, kaynak, korozyon ve eloksal karşılaştırması.'], ['en573', 'EN AW gösterimi ve kimyasal sembol.']] : [[m.ref, 'Malzeme standardı ve mekanik değerler.']]).concat([[u.ref, 'Ürün şekline göre EN standardı.']], al ? [['astmB209', 'ASTM ürün standartları.']] : [], m.buk ? [[m.buk.ref, 'Bükme yarıçapı / bükülebilirlik.']] : [])).filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i))}
     </div>`;
   }
 
   // Kaplama / boya adımı (seçilen malzemeye göre)
   function kaplamaAdim(m, al, form) {
     const { esc, S, refs } = U(); const s = S();
-    const taban = al ? 'al' : m.grup.startsWith('Paslanmaz') ? 'paslanmaz' : 'celik';
+    const aile = aileOf(m);
+    if (V.AILE_KAP && V.AILE_KAP[aile]) {
+      const ak = V.AILE_KAP[aile];
+      const sec = s.mKap === 'aile' && ak.not;
+      const tam = [g.MFORM.malzNot(m, al, form, false), sec ? ak.not : ''].filter(Boolean).map((x, i) => `${i + 1}. ${x}`).join('\n');
+      return `<div class="card"><h3>④ Kaplama ve yüzey işlemi</h3>
+        <p>${esc(ak.metin)}</p>
+        ${ak.not ? `<div class="seg wrap" data-bind="mKap"><button data-v="">Kaplamasız</button><button data-v="aile">Önerilen işlemi nota ekle</button></div>` : ''}
+        <p class="small mt"><b>Teknik resim notu:</b></p>
+        <pre class="notbox" id="mNotTam">${esc(tam)}</pre>
+        <div class="mt">${kopyaBtn('mNotTam')}</div></div>`;
+    }
+    const taban = al ? 'al' : aile === 'paslanmaz' ? 'paslanmaz' : 'celik';
     const L = V.KAPLAMA.filter(k => k.taban.includes(taban));
     const kap = L.find(k => k.id === s.mKap) || null;
     const malzTR = g.MFORM.malzNot(m, al, form, false);
@@ -3010,8 +3200,9 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-malz-sec]'); if (!b) return;
     const [tur, kod] = b.dataset.malzSec.split('|'); const s = U().S();
-    if (tur === 'al') { const m = V.ALUMINYUM.find(x => x.kod === kod); s.mSekme = 'al'; s.alSeri = String(m.seri); s.alSec = kod; }
-    else { const m = V.CELIK.find(x => x.kod === kod); s.mSekme = 'celik'; s.celikGrup = m.gid; s.celikSec = kod; }
+    s.mSekme = 'malz';
+    if (tur === 'al') { const m = V.ALUMINYUM.find(x => x.kod === kod); s.mAile = 'al'; s.alSeri = String(m.seri); s.alSec = kod; }
+    else { const m = V.CELIK.find(x => x.kod === kod); s.mAile = aileOf(m); s.celikGrup = m.gid; s.celikSec = kod; }
     const MF = g.MFORM, m = (tur === 'al' ? V.ALUMINYUM : V.CELIK).find(x => x.kod === kod);
     if (!MF.varMi(m, tur === 'al', s.mForm)) s.mForm = MF.formlar(m, tur === 'al')[0] || 'dolu';
     U().changed(true);
@@ -3022,33 +3213,37 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
     const { esc, S } = U();
     const s = S();
     const MF = g.MFORM;
-    const L = al ? V.ALUMINYUM : V.CELIK;
+    const aile = al ? 'al' : s.mAile;
+    const aileGrup = V.CELIK_GRUP.filter(x => x.aile === aile);
+    const L = al ? V.ALUMINYUM : V.CELIK.filter(x => aileGrup.some(gg => gg.id === x.gid));
     const secKey = al ? 'alSec' : 'celikSec', ozKey = al ? 'alOzellik' : 'celikOzellik';
     const grpKey = al ? 'alSeri' : 'celikGrup';
     const uyeMi = x => al ? String(x.seri) === String(s.alSeri) : x.gid === s.celikGrup;
     let m = L.find(x => x.kod === s[secKey]) || L[0];
     if (!s[grpKey] || !L.some(uyeMi)) { s[grpKey] = al ? String(m.seri) : m.gid; }
     if (!uyeMi(m)) { m = L.find(uyeMi) || m; s[secKey] = m.kod; U().save(); }
+    const AD = { al: 'alaşım', celik: 'çelik', paslanmaz: 'çelik', titanyum: 'malzeme', bakir: 'alaşım', nikel: 'alaşım', plastik: 'malzeme' }[aile] || 'malzeme';
     const fl = MF.formlar(m, al);
     const form = fl[0] === 'dokum' ? 'dokum' : (['buk', 'dolu', 'profil'].includes(s.mForm) ? s.mForm : 'dolu');
     const OZ = al ? AL_OZ : CE_OZ;
     const oz = OZ[s[ozKey]] ? s[ozKey] : 'Rp';
     const uyeler = L.filter(uyeMi);
     const gruplar = al ? V.AL_SERI.map(x => ({ v: x.s[0], b: x.s + ' serisi', a: x.el, n: L.filter(a => String(a.seri) === x.s[0]).length }))
-      : V.CELIK_GRUP.map(x => ({ v: x.id, b: x.g, a: x.ornek || '', n: L.filter(c => c.gid === x.id).length }));
+      : aileGrup.map(x => ({ v: x.id, b: x.g, a: x.ornek || '', n: L.filter(c => c.gid === x.id).length }));
     const grp = gruplar.find(x => x.v === String(s[grpKey]));
     const gAcik = al ? V.AL_SERI.find(x => x.s[0] === String(s.alSeri)) : V.CELIK_GRUP.find(x => x.id === s.celikGrup);
     return `<div class="card ara-kart"><h3>🔎 Koddan malzeme bul</h3>
         <input type="text" id="malzAra" class="kod-gir" placeholder="ör. ASTM A240 316L · B209 · S31603 · 1.4404 · 4140 · 6082" value="${esc(s.malzAra || '')}" autocomplete="off" spellcheck="false">
         <div id="malzAraSonuc" class="mt">${aramaHtml(s.malzAra)}</div>
       </div>
-      <div class="card"><h3>① ${al ? 'Seri ve alaşım' : 'Grup ve çelik'} seçin</h3>
-        <div class="msec">
-          <div class="msec-sol" data-bind="${grpKey}">${gruplar.map(x => `<button data-v="${esc(x.v)}" ${x.n ? '' : 'disabled'}><b>${esc(x.b)}</b><span>${esc(x.a)}</span><em>${x.n ? x.n + (al ? ' alaşım' : ' çelik') : 'yok'}</em></button>`).join('')}</div>
+      <div class="card"><h3>① Malzeme ailesi → ${al ? 'seri' : 'grup'} → malzeme</h3>
+        <div class="msec msec3">
+          <div class="msec-aile" data-bind="mAile">${V.AILE.map(x => { const n = x.id === 'al' ? V.ALUMINYUM.length : V.CELIK.filter(c => (V.CELIK_GRUP.find(q => q.id === c.gid) || {}).aile === x.id).length; return `<button data-v="${x.id}"><b>${x.ikon} ${esc(x.ad)}</b><span>${esc(x.ozet)}</span><em>${n} malzeme</em></button>`; }).join('')}</div>
+          <div class="msec-sol" data-bind="${grpKey}">${gruplar.map(x => `<button data-v="${esc(x.v)}" ${x.n ? '' : 'disabled'}><b>${esc(x.b)}</b><span>${esc(x.a)}</span><em>${x.n ? x.n + ' ' + AD : 'yok'}</em></button>`).join('')}</div>
           <div class="msec-sag">
             <div class="msec-bas"><b>${esc(grp ? grp.b : '')}</b> <span class="small">· ${esc(gAcik ? (gAcik.ozet || '') : '')}${al && gAcik ? ' · ' + (gAcik.isil ? 'ısıl işlemle sertleşir' : 'ısıl işlemle sertleşmez') : ''}</span></div>
             <div class="msec-liste" data-bind="${secKey}">${uyeler.map(x => `<button data-v="${esc(x.kod)}">
-              <b>${esc(al ? x.kod : x.kod)}<small> ${esc(al ? x.temper : (x.aisi ? 'AISI ' + x.aisi : x.wnr))}</small></b>
+              <b>${esc(x.kod)}<small> ${esc(al ? x.temper : (x.aisi && x.aisi !== '—' ? (aile === 'celik' || aile === 'paslanmaz' ? 'AISI ' : '') + x.aisi : x.wnr))}</small></b>
               <span>${esc(al ? x.en + ' · ' + x.sembol : x.wnr + ' · ' + x.grup)}</span>
               <span class="mini-puan">Bulunurluk ${x.bul}/5 · Kaynak ${x.p.kay}/5 · İşleme ${x.p.isl}/5${x.buk ? ' · Büküm ' + x.buk.p + '/5' : ''} · Rp ${x.Rp} MPa</span>
             </button>`).join('')}</div>
@@ -3100,7 +3295,7 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
   function agSonuc() {
     const { $, f, S } = U(); const s = S();
     const el = $('#agSonuc'); if (!el) return;
-    const al = s.mSekme === 'al';
+    const al = s.mAile === 'al';
     const L = al ? V.ALUMINYUM : V.CELIK;
     const m = L.find(x => x.kod === (al ? s.alSec : s.celikSec)) || L[0];
     let hacim = 0; // mm³
@@ -3174,7 +3369,8 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
     const { esc, S } = U(); const s = S();
     const tum = [...V.ALUMINYUM.map(m => ({ m, al: true })), ...V.CELIK.map(m => ({ m, al: false }))];
     const sec = tum.find(x => x.m.kod === s.notMalz) || tum[5];
-    const taban = sec.al ? 'al' : sec.m.grup.startsWith('Paslanmaz') ? 'paslanmaz' : 'celik';
+    const aN = sec.al ? 'al' : aileOf(sec.m);
+    const taban = aN === 'al' ? 'al' : aN === 'paslanmaz' ? 'paslanmaz' : aN === 'celik' ? 'celik' : 'yok';
     const kaps = V.KAPLAMA.filter(k => k.taban.includes(taban));
     const kap = kaps.find(k => k.id === s.notKap) || null;
     return `<div class="grid2"><div class="card"><h3>Seçimler</h3>
@@ -3206,14 +3402,17 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
   function malzeme(yap) {
     const { $, S, syncControls } = U(); const s = S();
     if (!yap && $('#modulAlan .mmodul')) { agSonuc(); bukSonuc(); return; }
-    const sekme = s.mSekme || 'al';
+    if (s.mSekme === 'al' || s.mSekme === 'celik' || !s.mSekme) { s.mAile = s.mSekme === 'celik' ? aileOf(V.CELIK.find(x => x.kod === s.celikSec) || { gid: s.celikGrup }) : 'al'; s.mSekme = 'malz'; U().save(); }
+    if (!s.mAile) s.mAile = 'al';
+    const sekme = s.mSekme;
     $('#modulAlan').innerHTML = `<div class="mmodul">
       <div class="modbaslik"><button class="ghost" data-modul-git="ana">← Ana menü</button><h2>Malzeme seçimi ve kaplama/boya <span class="gelis">(geliştirme aşamasında)</span></h2></div>
-      <div class="seg" data-bind="mSekme"><button data-v="al">Alüminyum</button><button data-v="celik">Çelik</button><button data-v="kaplama">Kaplama ve boya</button><button data-v="not">Teknik resim notu</button><button data-v="kod">🔎 ASTM / UNS kod çözücü</button><button data-v="egitim">📘 Eğitim</button></div>
-      <div class="mt">${sekme === 'kod' ? g.KSPEC.kodSekme() : sekme === 'egitim' ? g.EGITIM.html('malzeme') : sekme === 'al' ? malzemeSekme(true) : sekme === 'celik' ? malzemeSekme(false) : sekme === 'kaplama' ? kaplamaSekme() : notSekme()}</div>
+      <div class="seg" data-bind="mSekme"><button data-v="malz">🧱 Malzeme seçimi</button><button data-v="kaplama">Kaplama ve boya</button><button data-v="not">Teknik resim notu</button><button data-v="kod">🔎 ASTM / UNS kod çözücü</button><button data-v="egitim">📘 Eğitim</button></div>
+      <div class="mt">${sekme === 'kod' ? g.KSPEC.kodSekme() : sekme === 'egitim' ? g.EGITIM.html('malzeme') : sekme === 'malz' ? malzemeSekme(s.mAile === 'al') : sekme === 'kaplama' ? kaplamaSekme() : notSekme()}</div>
     </div>`;
     syncControls();
     agSonuc(); bukSonuc();
+    document.querySelectorAll('.msec-aile button.on, .msec-sol button.on').forEach(b => { const k = b.parentElement; if (k.scrollWidth > k.clientWidth) k.scrollLeft = b.offsetLeft - k.offsetLeft - 12; });
   }
 
   // ---------- Cıvata modülü ----------
@@ -5542,7 +5741,7 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
     tedSekme: 'ankara', kvAcik: null,
     // Modüller
     modul: 'ana',
-    mSekme: 'al', alSeri: '6', mForm: 'dolu', mKap: '', celikGrup: 'yapi', alSec: '6082', celikSec: 'S355J2', alOzellik: 'Rp', celikOzellik: 'Rp',
+    mSekme: 'malz', mAile: 'al', alSeri: '6', mForm: 'dolu', mKap: '', celikGrup: 'yapi', alSec: '6082', celikSec: 'S355J2', alOzellik: 'Rp', celikOzellik: 'Rp',
     agSekil: 'levha', agA: 200, agB: 100, agT: 10, agD: 40, agL: 100, agEt: 3,
     kTaban: 'al', ist_iletken: false, ist_asinma: false, ist_disOrtam: false, ist_renk: false, ist_boyut: false, ist_ucuz: false,
     notMalz: '6082', notUrun: 'cubuk', notKap: 'eloksal', notMaske: true, notSonra: true, notTol: true, notKenar: true, notRohs: false, notDil2: 'tr',
@@ -5594,7 +5793,7 @@ table.kod-tab tr.sec td { background: var(--accent-soft); }
   // ---------------- Bağlama ----------------
   const YAPISAL = ['dHareket', 'dKonum', 'tip', 'sekil', 'emi', 'mod', 'hareket', 'yon', 'malz', 'kanalda', 'spec', 'notDil', 'oYol', 'ozelOring', 'ayarDetay', 'arayuz', 'kolayMod', 'tedSekme', 'kkTip',
     'modul', 'mSekme', 'alSeri', 'celikGrup', 'alSec', 'celikSec', 'alOzellik', 'celikOzellik', 'agSekil', 'kTaban', 'ist_iletken', 'ist_asinma', 'ist_disOrtam', 'ist_renk', 'ist_boyut', 'ist_ucuz',
-    'notMalz', 'notUrun', 'notKap', 'notMaske', 'notSonra', 'notTol', 'notKenar', 'notRohs', 'notDil2', 'civSekme', 'civM', 'civSinif', 'civMu', 'civKarsi', 'civTip', 'civKap', 'civKilit', 'civDil', 'tSekme', 'szSekme', 'grSekil', 'grSeviye', 'tTip', 'tHarf', 'tKalite', 'gelSinif', 'gelGeo', 'astmGrup', 'mForm', 'mKap'];
+    'notMalz', 'notUrun', 'notKap', 'notMaske', 'notSonra', 'notTol', 'notKenar', 'notRohs', 'notDil2', 'civSekme', 'civM', 'civSinif', 'civMu', 'civKarsi', 'civTip', 'civKap', 'civKilit', 'civDil', 'tSekme', 'szSekme', 'grSekil', 'grSeviye', 'tTip', 'tHarf', 'tKalite', 'gelSinif', 'gelGeo', 'astmGrup', 'mForm', 'mKap', 'mAile'];
   const yapisalMi = k => YAPISAL.includes(k) || String(k).startsWith('sp_');
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-bind] > button');

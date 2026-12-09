@@ -436,12 +436,12 @@
       const k = e.target.closest('[data-kart-git]');
       if (k) {
         const s = U().S(); const C = g.MVERI.CELIK; const c = C.find(x => x.kod === k.dataset.kartGit); if (!c) return;
-        s.mSekme = 'celik'; s.celikGrup = c.gid; s.celikSec = c.kod; U().changed(true); window.scrollTo(0, 0); return;
+        s.mSekme = 'malz'; s.mAile = g.aileOf ? g.aileOf(c) : 'celik'; s.celikGrup = c.gid; s.celikSec = c.kod; U().changed(true); window.scrollTo(0, 0); return;
       }
       const a = e.target.closest('[data-al-git]');
       if (a) {
         const s = U().S(); const m = g.MVERI.ALUMINYUM.find(x => x.kod === a.dataset.alGit); if (!m) return;
-        s.mSekme = 'al'; s.alSeri = String(m.seri); s.alSec = m.kod; U().changed(true); window.scrollTo(0, 0); return;
+        s.mSekme = 'malz'; s.mAile = 'al'; s.alSeri = String(m.seri); s.alSec = m.kod; U().changed(true); window.scrollTo(0, 0); return;
       }
       const p = e.target.closest('[data-kap-git]');
       if (p) {
