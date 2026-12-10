@@ -396,9 +396,9 @@
   const SEKME = [
     ['bul', '🧭', 'Malzeme bul', 'İhtiyacına göre öneri'], ['malz', '🧱', 'Malzeme seçimi', 'Aile → malzeme → kodlar'], ['karsi', '📊', 'Karşılaştır', 'Hafiflik / dayanım grafiği'],
     ['galv', '⚡', 'Galvanik uyum', 'İki metal temas ederse'], ['sert', '📄', 'Sertifika kontrol', 'EN 10204 3.1 değerleri'], ['kaplama', '🎨', 'Kaplama ve boya', 'Yüzey işlemi seçimi'],
-    ['not', '📝', 'Teknik resim notu', 'Malzeme + kaplama notu'], ['kod', '🔎', 'Kod çözücü', 'ASTM / UNS → malzeme'], ['egitim', '📘', 'Eğitim', 'Temel bilgiler']
+    ['not', '📝', 'Teknik resim notu', 'Malzeme + kaplama notu'], ['taslak', '📋', 'Not taslaklarım', 'Kendi şablonun, her malzemeye'], ['kod', '🔎', 'Kod çözücü', 'ASTM / UNS → malzeme'], ['egitim', '📘', 'Eğitim', 'Temel bilgiler']
   ];
-  function guncelleEk() { if (g.URETIM) g.URETIM.guncelle(); if (g.ARACLAR) g.ARACLAR.guncelle(); }
+  function guncelleEk() { if (g.URETIM) g.URETIM.guncelle(); if (g.ARACLAR) g.ARACLAR.guncelle(); if (g.TASLAK) g.TASLAK.guncelle(); }
   function malzeme(yap) {
     const { $, S, syncControls } = U(); const s = S();
     if (!yap && $('#modulAlan .mmodul')) { agSonuc(); bukSonuc(); guncelleEk(); return; }
@@ -409,7 +409,7 @@
       <div class="modbaslik"><button class="ghost" data-modul-git="ana">← Ana menü</button><h2>Malzeme seçimi ve kaplama/boya <span class="gelis">(geliştirme aşamasında)</span></h2></div>
       <p class="small" style="margin:0 0 6px">Ne yapmak istiyorsunuz?</p>
       <div class="sekmeler" data-bind="mSekme">${SEKME.map(([k, i, a, d]) => `<button data-v="${k}"><span class="sk-i">${i}</span><span><b>${a}</b><em>${d}</em></span></button>`).join('')}</div>
-      <div class="mt">${sekme === 'kod' ? g.KSPEC.kodSekme() : sekme === 'egitim' ? g.EGITIM.html('malzeme') : sekme === 'malz' ? malzemeSekme(s.mAile === 'al') : sekme === 'kaplama' ? kaplamaSekme() : sekme === 'bul' ? g.ARACLAR.bulSekme() : sekme === 'karsi' ? g.ARACLAR.karsiSekme() : sekme === 'galv' ? g.ARACLAR.galvSekme() : sekme === 'sert' ? g.ARACLAR.sertSekme() : notSekme()}</div>
+      <div class="mt">${sekme === 'kod' ? g.KSPEC.kodSekme() : sekme === 'egitim' ? g.EGITIM.html('malzeme') : sekme === 'malz' ? malzemeSekme(s.mAile === 'al') : sekme === 'kaplama' ? kaplamaSekme() : sekme === 'bul' ? g.ARACLAR.bulSekme() : sekme === 'karsi' ? g.ARACLAR.karsiSekme() : sekme === 'galv' ? g.ARACLAR.galvSekme() : sekme === 'sert' ? g.ARACLAR.sertSekme() : sekme === 'taslak' ? g.TASLAK.sekme() : notSekme()}</div>
     </div>`;
     syncControls();
     agSonuc(); bukSonuc(); guncelleEk();

@@ -53,6 +53,11 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.3 – Not taslaklarım
+
+- Malzeme modülünde **📋 Not taslaklarım** sekmesi: teknik resim notu şablonunu bir kez yazarsınız; `{MALZEME_TAM}`, `{KIMYASAL_STD}`, `{URUN_STD}`, `{TOLERANS_STD}`, `{KAPLAMA_NOTU}`, `{ISIL_ISLEM_NOTU}`, `{SERTIFIKA}` … gibi alanlar seçilen malzemeye (Al, çelik, titanyum …), ürün şekline ve kaplamaya göre otomatik dolar. `{?Kalınlık}` gibi alanlar kullanıcıya sorulur.
+- Taslaklar tarayıcıda (internetsiz) saklanır; kaynak kod değişmeden eklenir, düzenlenir, çoğaltılır, silinir. JSON dosyasına yedeklenip başka bilgisayara yüklenebilir.
+
 ## v2.2 – Desikant hesaplayıcı ve malzeme standartları
 
 - **Desikant hesabı (Sızdırmazlık modülü) artık uygulamanın içinde, internetsiz çalışır.** Utku Bayram'ın DESIC aracından (utkubayram.com/desic) izinle uyarlandı. İki yöntem: *Hedef nem ve süre* (başlangıç havası + WVTR × alan × gün + sızıntı + malzeme nemi, emniyet katsayısı, MIL-D-3464 / DIN 55473 ünite kapasitesi) ve *Askerî ambalaj* (MIL-STD-2073-1 Method 50, Formül I: U = 1,6·A(ft²) + ΣX·D, Formül II rijit metal kap: U = 1,2·V(ft³) + ΣX·D). Torba sayısı, kuru desikant kütlesi ve ünite karşılaştırması.
