@@ -47,6 +47,33 @@
     11: [80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500],
     12: [120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000]
   };
+  // GB/T 1184-1996 Ek B – dairesellik ve silindiriklik (kalite 0–12, µm); ana parametre d (D)
+  const YUV_ARALIK = [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
+  const GB_YUV = [
+    [0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2, 3, 4, 6, 10, 14, 25], [0.1, 0.2, 0.4, 0.6, 1, 1.5, 2.5, 4, 5, 8, 12, 18, 30],
+    [0.12, 0.25, 0.4, 0.6, 1, 1.5, 2.5, 4, 6, 9, 15, 22, 36], [0.15, 0.25, 0.5, 0.8, 1.2, 2, 3, 5, 8, 11, 18, 27, 43],
+    [0.2, 0.3, 0.6, 1, 1.5, 2.5, 4, 6, 9, 13, 21, 33, 52], [0.25, 0.4, 0.6, 1, 1.5, 2.5, 4, 7, 11, 16, 25, 39, 62],
+    [0.3, 0.5, 0.8, 1.2, 2, 3, 5, 8, 13, 19, 30, 46, 74], [0.4, 0.6, 1, 1.5, 2.5, 4, 6, 10, 15, 22, 35, 54, 87],
+    [0.6, 1, 1.2, 2, 3.5, 5, 8, 12, 18, 25, 40, 63, 100], [0.8, 1.2, 2, 3, 4.5, 7, 10, 14, 20, 29, 46, 72, 115],
+    [1, 1.6, 2.5, 4, 6, 8, 12, 16, 23, 32, 52, 81, 130], [1.2, 2, 3, 5, 7, 9, 13, 18, 25, 36, 57, 89, 140],
+    [1.5, 2.5, 4, 6, 8, 10, 15, 20, 27, 40, 63, 97, 155]
+  ]; // satır = aralık, sütun = kalite 0…12
+  // GB/T 1184-1996 Ek B – eş eksenlilik, simetri, dairesel ve toplam salgı (kalite 1–12, µm); ana parametre d, B, L
+  const SAL_ARALIK = [1, 3, 6, 10, 18, 30, 50, 120, 250, 500, 800, 1250, 2000, 3150, 5000, 8000, 10000];
+  const GB_SAL = {
+    1: [0.4, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12], 2: [0.6, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20],
+    3: [1, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30], 4: [1.5, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50],
+    5: [2.5, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80], 6: [4, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120],
+    7: [6, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200], 8: [10, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300],
+    9: [15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600], 10: [25, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200],
+    11: [40, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000], 12: [60, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000]
+  };
+  const kAr = (A, L) => { const k = A.findIndex(u => L <= u); return k < 0 ? A.length - 1 : k; };
+  const yuv = (gr, d) => GB_YUV[kAr(YUV_ARALIK, d)][Math.max(0, Math.min(12, gr))] / 1000;
+  const sal = (gr, L) => GB_SAL[Math.max(1, Math.min(12, gr))][kAr(SAL_ARALIK, L)] / 1000;
+  // ISO 286 IT3 ve IT4 (µm) – rulman yatağı salgıları için (SKF: Normal IT5, P6 IT4, P5 IT3)
+  const IT34 = { 3: [2, 2.5, 2.5, 3, 4, 4, 5, 6, 8, 10, 12, 13, 15], 4: [3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20] };
+  const ITx = (d, k) => (k <= 4 ? IT34[k][kAr(YUV_ARALIK, d)] : g.TOL.itDeger(Math.max(1, d), k)) / 1000;
   const gbAralik = L => { const k = GB_ARALIK.findIndex(u => L <= u); return k < 0 ? GB_ARALIK.length - 1 : k; };
   const gbAd = L => { const k = gbAralik(L); return k === 0 ? '≤ 10' : `${GB_ARALIK[k - 1]}–${GB_ARALIK[k]}`; };
   const duz = (gr, L) => GB_DUZ[Math.max(1, Math.min(12, gr))][gbAralik(L)] / 1000;
@@ -66,6 +93,8 @@
   const g2 = (T, sinif, L) => { const k = T.s.findIndex(u => L <= u); return T[sinif][k < 0 ? T.s.length - 1 : k]; };
   const genelTol = (olcu, sinif) => G1[sinif][Math.max(0, G1S.findIndex(u => olcu <= u))];
 
+  const sinifHarf = v => (v.genel.match(/-(\w)/) || [0, 'm'])[1];
+  const gtx = (olcu, v, s) => s.grGenelGoster === false ? '' : `<tspan fill="${GRI}" font-size="11"> (±${tf(genelTol(olcu, sinifHarf(v)))})</tspan>`;
   const DELIK = { M3: [3.2, 3.4, 3.6], M4: [4.3, 4.5, 4.8], M5: [5.3, 5.5, 5.8], M6: [6.4, 6.6, 7.0], M8: [8.4, 9.0, 10.0], M10: [10.5, 11.0, 12.0], M12: [13.0, 13.5, 14.5] }; // ISO 273 ince / orta / kaba
   const MBOY = ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12'];
 
@@ -75,6 +104,12 @@
     iso5459: { kisa: 'ISO 5459', ad: 'ISO 5459 – Geometrik ürün spesifikasyonu: datumlar ve datum sistemleri (A birincil, B ikincil, C üçüncül)', url: '' },
     gb1184: { kisa: 'GB/T 1184 Ek B', ad: 'GB/T 1184-1996 (ISO 2768-2 eşdeğeri) Ek B – resme yazılan geometrik toleranslar için 1–12 kalite tabloları: doğrusallık/düzlemsellik ve paralellik/diklik/eğiklik (mechtool.cn ve JLC FA el kitabı üzerinden doğrulandı)', url: 'https://www.mechtool.cn/drawingandaccuracy/drawingandaccuracy_parallelismperpendicularityandinclinationtolerancevalues.html' },
     gb1184genel: { kisa: 'GB/T 1184 genel kurallar', ad: 'GB/T 1184-1996 / ISO 2768-2 genel tolerans kuralları: H/K/L tabloları; paralellik genel toleransı = boyut toleransı ile düzlemsellik toleransının büyüğü; dairesellik = çap toleransı', url: 'https://big5.164580.com/info_415480.html' },
+    gbSalgi: { kisa: 'GB/T 1184 – salgı tablosu', ad: 'GB/T 1184-1996 Ek B: eş eksenlilik, simetri, dairesel ve toplam salgı tolerans değerleri, kalite 1–12, ana parametre d, B, L (mechtool.cn)', url: 'https://www.mechtool.cn/drawingandaccuracy/drawingandaccuracy_tolerancevaluesofcoaxialitysymmetrycircularrunoutandtotalrunout.html' },
+    gbYuv: { kisa: 'GB/T 1184 – dairesellik tablosu', ad: 'GB/T 1184-1996 Ek B: dairesellik ve silindiriklik tolerans değerleri, kalite 0–12, ana parametre d (D). Satırların bir kısmı iki kaynakta karşılaştırıldı (metalfabricationchina.com).', url: 'https://metalfabricationchina.com/geometric-dimensioning-and-tolerancing.html' },
+    skfYatak: { kisa: 'SKF – yatak toleransları', ad: 'SKF: mil ve gövde yataklarının geometrik toleransları – Normal sınıf rulman için silindirik yatak toplam radyal salgısı IT5/2, düz omuz toplam eksenel salgısı IT5; P6 için IT4/2 ve IT4.', url: 'https://issuu.com/eriksbv/docs/skf_rolling-bearings-seals-in-elect/74' },
+    din6885: { kisa: 'DIN 6885-1', ad: 'DIN 6885-1 paralel kama ve kanallar: mil çapına göre b × h ve t1 (ör. 22–30 mm: 8 × 7, t1 4,0); mil kanalı N9 (normal) / P9 (sıkı), göbek kanalı JS9 / P9.', url: 'https://live-katalog.ganternorm.com/pdf/ganter/en/6885_1.pdf' },
+    iso13715: { kisa: 'ISO 13715', ad: 'ISO 13715 – Tanımlanmamış biçimli kenarlar: dış kenarda çapak/pah (−), iç kenarda taşma (+) sınırlarının resimde gösterimi.', url: 'https://www.google.com/search?q=ISO+13715+edges+of+undefined+shape+indication' },
+    iso21920: { kisa: 'ISO 21920-1', ad: 'ISO 21920-1:2021 – Yüzey dokusu gösterimi (ISO 1302’nin yerini aldı); Ra vb. parametrelerin resimde yazılışı.', url: 'https://www.google.com/search?q=ISO+21920-1+2021+surface+texture+indication+replaces+ISO+1302' },
     iso8015: { kisa: 'ISO 8015', ad: 'ISO 8015 – Bağımsızlık ilkesi: boyut ve geometrik toleranslar birbirinden bağımsız uygulanır', url: '' }
   };
   if (g.DATA && g.DATA.REF) Object.assign(g.DATA.REF, REF);
@@ -167,6 +202,7 @@
       const kt = kalinlik(T);
       out.TTol = kt.tol; out.TTolAcik = kt.acik;
       out.flatA = duz(gr, D); out.flatL = D;
+      if (d) { out.odSal = sal(gr, D); out.boreSil = yuv(gr, d); } else out.odDaire = yuv(gr, D);
       out.perpBore = d ? yon(gr, T) : null; out.perpBoreL = T;
       out.parL = D;
       Object.assign(out, paralel(yon(gr, D), kt));
@@ -197,6 +233,14 @@
       case 'par': return `<path d="M${cx - 6} ${cy + 6} L${cx - 1} ${cy - 6} M${cx + 1} ${cy + 6} L${cx + 6} ${cy - 6}" ${st}/>`;
       case 'kon': return `<circle cx="${cx}" cy="${cy}" r="4.5" ${st}/><path d="M${cx - 8} ${cy} H${cx + 8} M${cx} ${cy - 8} V${cy + 8}" ${st}/>`;
       case 'salgi': return `<path d="M${cx - 6} ${cy + 6} L${cx + 5} ${cy - 5}" ${st}/><path d="M${cx + 6} ${cy - 6} L${cx + 0.5} ${cy - 4.5} L${cx + 4.5} ${cy - 0.5} Z" fill="${INK}"/>`;
+      case 'tsalgi': return `<path d="M${cx - 8} ${cy + 7} H${cx + 8}" ${st}/><path d="M${cx - 7} ${cy + 7} L${cx - 1} ${cy - 5} M${cx} ${cy + 7} L${cx + 6} ${cy - 5}" ${st}/><path d="M${cx - 0.5} ${cy - 7} L${cx - 4} ${cy - 4} L${cx - 0.2} ${cy - 2.5} Z M${cx + 6.5} ${cy - 7} L${cx + 3} ${cy - 4} L${cx + 6.8} ${cy - 2.5} Z" fill="${INK}"/>`;
+      case 'daire': return `<circle cx="${cx}" cy="${cy}" r="6" ${st}/>`;
+      case 'esek': return `<circle cx="${cx}" cy="${cy}" r="3.2" ${st}/><circle cx="${cx}" cy="${cy}" r="7" ${st}/>`;
+      case 'simetri': return `<path d="M${cx - 8} ${cy} H${cx + 8} M${cx - 5} ${cy - 5} H${cx + 5} M${cx - 5} ${cy + 5} H${cx + 5}" ${st}/>`;
+      case 'dogru': return `<path d="M${cx - 8} ${cy} H${cx + 8}" ${st}/>`;
+      case 'pyuzey': return `<path d="M${cx - 8} ${cy + 5} A8 8 0 0 1 ${cx + 8} ${cy + 5} Z" ${st}/>`;
+      case 'pcizgi': return `<path d="M${cx - 8} ${cy + 5} A8 8 0 0 1 ${cx + 8} ${cy + 5}" ${st}/>`;
+      case 'egik': return `<path d="M${cx - 8} ${cy + 6} H${cx + 8} M${cx - 8} ${cy + 6} L${cx + 5} ${cy - 6}" ${st}/>`;
       case 'sil': return `<circle cx="${cx}" cy="${cy}" r="4.5" ${st}/><path d="M${cx - 7} ${cy + 6} L${cx - 1} ${cy - 7} M${cx + 1} ${cy + 7} L${cx + 7} ${cy - 6}" ${st}/>`;
       default: return '';
     }
@@ -208,14 +252,15 @@
     const ek = opt.mmc ? 16 : opt.proj ? 22 + String(opt.proj).length * 7.4 : 0;
     const tw = metin.length * 7.4 + 14 + ek;
     const dat = opt.datum || [];
-    const w = sw + tw + dat.length * 22;
+    const dw = dl => Math.max(22, String(dl).length * 8.5 + 6);
+    const w = sw + tw + dat.reduce((a, dl) => a + dw(dl), 0);
     let s = `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${INK}" stroke-width="1.2"/>`;
     s += `<line x1="${x + sw}" y1="${y}" x2="${x + sw}" y2="${y + h}" stroke="${INK}"/>${sembol(tip, x + sw / 2, y + h / 2)}`;
     s += t(x + sw + (tw - ek) / 2, y + 15.5, metin, { s: 12.5 });
     if (opt.proj) { const px = x + sw + tw - ek + 6; s += `<circle cx="${px}" cy="${y + h / 2}" r="6.5" fill="none" stroke="${INK}"/>${t(px, y + 15, 'P', { s: 9 })}${t(px + 10, y + 15.5, nf(opt.proj), { s: 12.5, a: 'start' })}`; }
     if (opt.mmc) s += `<circle cx="${x + sw + tw - 13}" cy="${y + h / 2}" r="6.5" fill="none" stroke="${INK}"/>${t(x + sw + tw - 13, y + 15, 'M', { s: 9 })}`;
     let xx = x + sw + tw;
-    dat.forEach(dl => { s += `<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y + h}" stroke="${INK}"/>${t(xx + 11, y + 15.5, dl, { s: 12.5, w: true })}`; xx += 22; });
+    dat.forEach(dl => { const d = dw(dl); s += `<line x1="${xx}" y1="${y}" x2="${xx}" y2="${y + h}" stroke="${INK}"/>${t(xx + d / 2, y + 15.5, dl, { s: 12.5, w: true })}`; xx += d; });
     return { svg: s + '</g>', w, h };
   }
   // Datum sembolü: üçgen (x,y) yüzeyde, kutu yön doğrultusunda
@@ -231,16 +276,28 @@
   const lider = (x1, y1, x2, y2, id) => `<path d="M${x2} ${y2} L${x1} ${y1}" stroke="${INK}" fill="none" marker-end="url(#${id}k)"/>`;
   const temel = (x, y, s, o = {}) => { const w = String(s).length * 7 + 10; return `<rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="17" fill="#fff" stroke="${MAVI}"/>${t(x, y + 1, s, { c: MAVI, ...o })}`; };
 
+  function malzemeYazi() {
+    try {
+      const S = U().S(), V = g.MVERI, MF = g.MFORM; if (!V || !MF) return '';
+      const al = S.mAile === 'al';
+      const m = al ? (V.ALUMINYUM.find(x => x.kod === S.alSec) || null) : (V.CELIK.find(x => x.kod === S.celikSec) || null);
+      return m ? MF.malzNot(m, al, S.mForm || 'dolu', false).replace(/^MALZEME:\s*/, '') : '';
+    } catch (e) { return ''; }
+  }
   function antet(x, y, v, s, ek) {
-    const w = 430, h = 92;
+    const w = 430, h = 108;
+    const mz = malzemeYazi();
+    const kisalt = (q, n) => q.length > n ? q.slice(0, n - 1) + '…' : q;
     return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>
       <line x1="${x}" y1="${y + 26}" x2="${x + w}" y2="${y + 26}" stroke="${INK}"/>
       ${t(x + 10, y + 18, `ÖRNEK PARÇA – ${v.ad.toLocaleUpperCase('tr-TR')} İŞLEME`, { a: 'start', s: 12.5, w: true })}
-      ${t(x + 10, y + 43, `GENEL TOLERANSLAR: ${v.genel}`, { a: 'start', s: 11 })}
-      ${t(x + 10, y + 59, `TOLERANSLANDIRMA ISO 8015 · DATUMLAR ISO 5459`, { a: 'start', s: 11 })}
-      ${t(x + 10, y + 75, `YÜZEY PÜRÜZLÜLÜĞÜ Ra ${v.ra} µm (AKSİ BELİRTİLMEDİKÇE) · ÖLÇÜLER mm`, { a: 'start', s: 11 })}
-      ${t(x + 10, y + 88, ek || 'ÖLÇEKSİZ – ÖRNEK RESİM', { a: 'start', s: 9.5, c: GRI })}</g>`;
+      ${t(x + 10, y + 42, `MALZEME: ${esc0(kisalt(mz || 'Malzeme modülünden seçin', 58))}`, { a: 'start', s: 10.5 })}
+      ${t(x + 10, y + 57, `GENEL TOLERANSLAR: ${v.genel} · TOLERANSLANDIRMA ISO 8015`, { a: 'start', s: 10.5 })}
+      ${t(x + 10, y + 72, `YÜZEY: Ra ${v.ra} µm (ISO 21920-1, AKSİ BELİRTİLMEDİKÇE) · ÖLÇÜLER mm`, { a: 'start', s: 10.5 })}
+      ${t(x + 10, y + 87, `KENARLAR ISO 13715 · İZDÜŞÜM: 1. AÇI (ISO 5456-2) · DATUMLAR ISO 5459`, { a: 'start', s: 10.5 })}
+      ${t(x + 10, y + 102, ek || 'ÖLÇEKSİZ – ÖRNEK RESİM', { a: 'start', s: 9.5, c: GRI })}</g>`;
   }
+  const esc0 = q => String(q).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
   // ---------------- Prizmatik blok ----------------
   function prizmaSvg(s, r) {
@@ -272,10 +329,10 @@
     o += `<circle cx="${x0}" cy="${yT + Wp}" r="4" fill="${TURUNCU}"/>${t(x0 + 8, yT + Wp - 6, '0,0', { a: 'start', s: 9.5, c: TURUNCU })}`;
     // Ölçüler: L (üstte), W (sağda), H (ön görünüş solunda)
     o += `<path d="M${x0} ${yT - 4} V${yT - 36} M${x0 + Lp} ${yT - 4} V${yT - 36}" stroke="${MAVI}" stroke-width=".8"/>
-      <line x1="${x0}" y1="${yT - 30}" x2="${x0 + Lp}" y2="${yT - 30}" stroke="${MAVI}" ${ok(id)}/>${t(x0 + Lp / 2, yT - 35, nf(L), { c: MAVI, s: 13 })}`;
+      <line x1="${x0}" y1="${yT - 30}" x2="${x0 + Lp}" y2="${yT - 30}" stroke="${MAVI}" ${ok(id)}/>${t(x0 + Lp / 2, yT - 35, nf(L) + gtx(L, r.v, s), { c: MAVI, s: 13 })}`;
     o += `<path d="M${x0 + Lp + 4} ${yT} H${x0 + Lp + 36} M${x0 + Lp + 4} ${yT + Wp} H${x0 + Lp + 36}" stroke="${MAVI}" stroke-width=".8"/>
-      <line x1="${x0 + Lp + 30}" y1="${yT}" x2="${x0 + Lp + 30}" y2="${yT + Wp}" stroke="${MAVI}" ${ok(id)}/>${t(x0 + Lp + 25, yT + Wp / 2, nf(W), { c: MAVI, s: 13, r: -90 })}`;
-    const Hmetin = r.HTolAcik ? `${nf(H)} ±${tf(Math.round(r.HTol * 1000) / 1000)}` : nf(H);
+      <line x1="${x0 + Lp + 30}" y1="${yT}" x2="${x0 + Lp + 30}" y2="${yT + Wp}" stroke="${MAVI}" ${ok(id)}/>${t(x0 + Lp + 25, yT + Wp / 2, nf(W) + gtx(W, r.v, s), { c: MAVI, s: 13, r: -90 })}`;
+    const Hmetin = r.HTolAcik ? `${nf(H)} ±${tf(Math.round(r.HTol * 1000) / 1000)}` : nf(H) + gtx(H, r.v, s);
     o += `<path d="M${x0 - 4} ${yF} H${x0 - 40} M${x0 - 4} ${yF + Hp} H${x0 - 40}" stroke="${MAVI}" stroke-width=".8"/>
       <line x1="${x0 - 34}" y1="${yF}" x2="${x0 - 34}" y2="${yF + Hp}" stroke="${MAVI}" ${ok(id)}/>${t(x0 - 40, yF + Hp / 2 + 4, Hmetin, { c: MAVI, s: 13, a: 'end' })}`;
     // Datum A (alt yüz) + düzlemsellik
@@ -315,7 +372,7 @@
     o += t(tx, ty + 56 + holes.length * 20, '(temel) ölçülerdir.', { a: 'start', s: 10, c: GRI });
     // Yüzey sembolü (genel)
     o += `<path d="M${tx} ${ty + 100 + holes.length * 20} l8 12 l16 -26 h30" fill="none" stroke="${INK}" stroke-width="1.2"/>${t(tx + 40, ty + 82 + holes.length * 20, 'Ra ' + r.v.ra, { s: 11 })}`;
-    o += antet(VW - 445, VH - 104, r.v, s);
+    o += antet(VW - 445, VH - 120, r.v, s);
     return o + '</svg>';
   }
 
@@ -373,6 +430,10 @@
     const odMetin = `Ø${nf(D)} h${r.v.it} (${tf(r.od.ust / 1000) === '0' ? '0' : tf(r.od.ust / 1000)} / −${tf(Math.abs(r.od.alt) / 1000)})`;
     o += `<path d="M${cx - R} ${cy - 4} V${cy - R - 40} M${cx + R} ${cy - 4} V${cy - R - 40}" stroke="${MAVI}" stroke-width=".8"/>
       <line x1="${cx - R}" y1="${cy - R - 34}" x2="${cx + R}" y2="${cy - R - 34}" stroke="${MAVI}" ${ok(id)}/>${t(cx, cy - R - 40, odMetin, { c: MAVI, s: 13 })}`;
+    // Dış çap: salgı (B’ye göre) veya dairesellik
+    { const a = 135 * Math.PI / 180, px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
+      const fr = d ? cerceve(24, 40, 'salgi', r.odSal, { datum: ['B'] }) : cerceve(24, 40, 'daire', r.odDaire);
+      o += fr.svg + `<path d="M${34} ${62} L${34} ${py - 10} L${px} ${py}" fill="none" stroke="${INK}" marker-end="url(#${id}k)"/>`; }
     // Yan görünüş (kesit)
     o += t(xs + Tp / 2, cy - R - 60, 'YAN GÖRÜNÜŞ (KESİT)', { s: 10.5, c: GRI });
     if (d) {
@@ -382,7 +443,7 @@
     } else o += `<rect x="${xs}" y="${cy - R}" width="${Tp}" height="${2 * R}" fill="url(#${id}h)" stroke="${INK}" stroke-width="2"/>`;
     o += `<path d="M${xs - 14} ${cy} H${xr + 14}" stroke="${GRI}" stroke-width=".8" stroke-dasharray="10 3 2 3"/>`;
     // Kalınlık
-    const Tmetin = r.TTolAcik ? `${nf(T)} ±${tf(Math.round(r.TTol * 1000) / 1000)}` : nf(T);
+    const Tmetin = r.TTolAcik ? `${nf(T)} ±${tf(Math.round(r.TTol * 1000) / 1000)}` : nf(T) + gtx(T, r.v, s);
     o += `<path d="M${xs} ${cy + R + 4} V${cy + R + 40} M${xr} ${cy + R + 4} V${cy + R + 40}" stroke="${MAVI}" stroke-width=".8"/>
       <line x1="${xs - 30}" y1="${cy + R + 34}" x2="${xs}" y2="${cy + R + 34}" stroke="${MAVI}" marker-end="url(#${id})"/><line x1="${xr + 30}" y1="${cy + R + 34}" x2="${xr}" y2="${cy + R + 34}" stroke="${MAVI}" marker-end="url(#${id})"/>
       ${t(xr + 36, cy + R + 38, Tmetin, { c: MAVI, s: 13, a: 'start' })}`;
@@ -405,32 +466,216 @@
         <rect x="${xd + 26}" y="${cy + rr * 0.45 - 10}" width="20" height="20" fill="#fff" stroke="${INK}" stroke-width="1.3"/>${t(xd + 36, cy + rr * 0.45 + 4.5, 'B', { s: 13, w: true })}`;
       const fy = cy + rr * 0.45 + 18;
       o += cerceve(xd + 12, fy, 'dik', r.perpBore, { cap: true, datum: ['A'] }).svg;
+      o += cerceve(xd + 12, fy + 22, 'sil', r.boreSil).svg;
     } else {
       o += datum(cx + R - 40, cy - R - 34, 'B', 'yukari');
       o += t(xr + 40, cy + 4, 'B = dış çap ekseni', { a: 'start', s: 11, c: GRI });
     }
-    o += antet(VW - 445, VH - 104, r.v, s);
+    o += antet(VW - 445, VH - 120, r.v, s);
     return o + '</svg>';
+  }
+
+  // ---------------- Mil (iki rulman yataklı) ----------------
+  // DIN 6885-1 kama kanalı: [d üstü, d dahil, b, h, t1]
+  const KAMA = [[6, 8, 2, 2, 1.2], [8, 10, 3, 3, 1.8], [10, 12, 4, 4, 2.5], [12, 17, 5, 5, 3.0], [17, 22, 6, 6, 3.5], [22, 30, 8, 7, 4.0], [30, 38, 10, 8, 5.0], [38, 44, 12, 8, 5.0], [44, 50, 14, 9, 5.5], [50, 58, 16, 10, 6.0], [58, 65, 18, 11, 7.0], [65, 75, 20, 12, 7.5], [75, 85, 22, 14, 9.0], [85, 95, 25, 14, 9.0], [95, 110, 28, 16, 10.0], [110, 130, 32, 18, 11.0]];
+  const RULMAN = [{ ad: 'P5', it: 3, kal: 5, ra: '0,4' }, { ad: 'P6', it: 4, kal: 6, ra: '0,8' }, { ad: 'Normal', it: 5, kal: 6, ra: '0,8' }, { ad: 'Normal', it: 5, kal: 6, ra: '1,6' }];
+  function milOlcu(s) {
+    const L = s.grMilL, d1 = s.grMilD1, B = s.grMilB, d2 = s.grMilD2, d3 = s.grMilD3, L3 = s.grMilL3;
+    return { L, d1, B, d2, d3, L3, Lm: L - L3 - 2 * B };
+  }
+  function milHata(s) {
+    const o = milOlcu(s);
+    if ([o.L, o.d1, o.B, o.d2, o.d3, o.L3].some(x => !(x > 0))) return 'Tüm ölçüler pozitif olmalı.';
+    if (o.Lm <= 0) return 'Toplam boy, uç boyu + iki yatak genişliğinden büyük olmalı.';
+    if (o.d2 <= o.d1) return 'Gövde çapı, rulman yatağı çapından büyük olmalı (rulman omuza dayanır).';
+    if (o.d3 > o.d1) return 'Uç çapı, rulman yatağı çapından büyük olamaz (rulman uçtan takılır).';
+    if (Math.max(o.d1, o.d2, o.d3) > 500) return 'Çaplar 500 mm’yi geçmemeli.';
+    return '';
+  }
+  function degerlerMil(s, i) {
+    const v = SEVIYE[i], k = v.it, gr = v.gr, rb = RULMAN[i];
+    const o = milOlcu(s);
+    const fit = s.grMilFit || 'k';
+    const out = { v, i, rb, o, fit };
+    out.seat = g.TOL.sapma(o.d1, fit, rb.kal);
+    out.t3 = pref(ITx(o.d1, rb.it) / 2); out.t4 = pref(ITx(o.d1, rb.it));
+    out.t3ham = ITx(o.d1, rb.it) / 2; out.t4ham = ITx(o.d1, rb.it);
+    out.uc = g.TOL.sapma(o.d3, 'h', k);
+    out.ucSal = sal(gr, o.d3);
+    const km = KAMA.find(r => o.d3 > r[0] && o.d3 <= r[1]);
+    if (s.grMilKama !== false && km) {
+      const [, , b, h, t1] = km;
+      out.kama = { b, h, t1, alt: g.TOL.itDeger(b, 9) / 1000, derin: o.d3 - t1, dTol: b <= 6 ? 0.1 : 0.2, sim: sal(gr, b), L: Math.max(o.L3 - 8, b * 2) };
+    }
+    return out;
+  }
+  function milSvg(s, r) {
+    const id = 'gm' + r.i, o = r.o;
+    const VW = 980, VH = 760, x0 = 90;
+    const sc = Math.min(800 / o.L, 200 / o.d2), cy = 300;
+    const R = d => d * sc / 2;
+    const segs = [{ ad: 'uc', d: o.d3, L: o.L3 }, { ad: 'A', d: o.d1, L: o.B }, { ad: 'govde', d: o.d2, L: o.Lm }, { ad: 'B', d: o.d1, L: o.B }];
+    let xx = x0; segs.forEach(g0 => { g0.x1 = xx; xx += g0.L * sc; g0.x2 = xx; g0.xm = (g0.x1 + g0.x2) / 2; });
+    let w = `<svg class="cizim gdt" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Örnek teknik resim – mil – ${r.v.ad}">${defs(id)}`;
+    w += `<rect x="4" y="4" width="${VW - 8}" height="${VH - 8}" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`;
+    segs.forEach(g0 => { w += `<rect x="${g0.x1}" y="${cy - R(g0.d)}" width="${g0.x2 - g0.x1}" height="${2 * R(g0.d)}" fill="#fbfcfb" stroke="${INK}" stroke-width="2"/>`; });
+    w += `<path d="M${x0 - 20} ${cy} H${xx + 20}" stroke="${GRI}" stroke-width=".8" stroke-dasharray="12 3 2 3"/>`;
+    const [U3, SA, GV, SB] = segs;
+    // Kama kanalı (uçta, üstten)
+    if (r.kama) {
+      const kx1 = U3.x1 + 4 * sc, kx2 = Math.min(U3.x2 - 4 * sc, kx1 + r.kama.L * sc), kh = Math.max(r.kama.t1 * sc, 4);
+      w += `<rect x="${kx1}" y="${cy - R(o.d3)}" width="${kx2 - kx1}" height="${kh}" rx="${Math.min(kh, 6)}" fill="#fff" stroke="${INK}" stroke-width="1.4"/>`;
+      w += `<path d="M${U3.xm} ${cy - R(o.d3) - 26} V${cy - R(o.d3) - 8} M${U3.xm} ${cy + R(o.d3) + 8} V${cy + R(o.d3) + 26}" stroke="${INK}" stroke-width="2"/>` + t(U3.xm + 9, cy - R(o.d3) - 12, 'A', { s: 12, w: true }) + t(U3.xm + 9, cy + R(o.d3) + 24, 'A', { s: 12, w: true });
+    }
+    // Çap ölçüleri (segment ortasında dikey)
+    const ust = v => v === 0 ? '0' : (v > 0 ? '+' : '−') + tf(Math.abs(v) / 1000);
+    const capMetin = g0 => g0.ad === 'A' || g0.ad === 'B' ? `Ø${nf(o.d1)} ${r.fit}${r.rb.kal} (${ust(r.seat.ust)}/${ust(r.seat.alt)})`
+      : g0.ad === 'uc' ? `Ø${nf(o.d3)} h${r.v.it} (${ust(r.uc.ust)}/${ust(r.uc.alt)})` : `Ø${nf(o.d2)}` + gtx(o.d2, r.v, s);
+    segs.forEach(g0 => {
+      const xd = g0.ad === 'uc' && r.kama ? g0.x2 - Math.min(10, (g0.x2 - g0.x1) / 4) : g0.xm;
+      w += `<line x1="${xd}" y1="${cy - R(g0.d)}" x2="${xd}" y2="${cy + R(g0.d)}" stroke="${MAVI}" ${ok(id)}/>`;
+      w += t(xd - 6, cy, capMetin(g0), { c: MAVI, s: 11.5, r: -90 });
+      g0.xd = xd;
+    });
+    // Datumlar A, B (yatak eksenleri) ve C (uç ekseni) – ölçü çizgisi doğrultusunda
+    w += datum(SA.xd, cy + R(o.d1), 'A', 'asagi') + datum(SB.xd, cy + R(o.d1), 'B', 'asagi');
+    if (r.kama) w += datum(U3.xd, cy + R(o.d3), 'C', 'asagi');
+    // Boy ölçüleri (zincir) + toplam
+    const yz = cy + R(o.d2) + 74;
+    segs.forEach(g0 => {
+      w += `<path d="M${g0.x1} ${cy + R(g0.d) + 4} V${yz + 6} M${g0.x2} ${cy + R(g0.d) + 4} V${yz + 6}" stroke="${MAVI}" stroke-width=".7"/>`;
+      w += `<line x1="${g0.x1}" y1="${yz}" x2="${g0.x2}" y2="${yz}" stroke="${MAVI}" ${ok(id)}/>` + t(g0.xm, yz - 5, nf(g0.L) + ((g0.x2 - g0.x1) > 90 ? gtx(g0.L, r.v, s) : ''), { c: MAVI, s: 11.5 });
+    });
+    w += `<path d="M${x0} ${yz + 6} V${yz + 40} M${xx} ${yz + 6} V${yz + 40}" stroke="${MAVI}" stroke-width=".7"/><line x1="${x0}" y1="${yz + 34}" x2="${xx}" y2="${yz + 34}" stroke="${MAVI}" ${ok(id)}/>` + t((x0 + xx) / 2, yz + 29, nf(o.L) + gtx(o.L, r.v, s), { c: MAVI, s: 12.5 });
+    // Toleranslar – yataklar: toplam radyal salgı; omuzlar: toplam eksenel salgı; uç: dairesel salgı
+    const yT = cy - R(o.d2);
+    const sag = (tx, yy, tip, val) => { const f0 = cerceve(0, 0, tip, val, { datum: ['A-B'] }); const fx = Math.min(tx - f0.w + 14, VW - 20 - f0.w); return { svg: cerceve(fx, yy, tip, val, { datum: ['A-B'] }).svg, x: fx, w: f0.w }; };
+    const f1 = cerceve(SA.xm - 16, yT - 66, 'tsalgi', r.t3, { datum: ['A-B'] });
+    w += f1.svg + lider(SA.xm - 6, cy - R(o.d1), SA.xm - 6, yT - 44, id);
+    const fB = sag(SB.xm + 4, yT - 66, 'tsalgi', r.t3);
+    w += fB.svg + lider(SB.xm + 4, cy - R(o.d1), SB.xm + 4, yT - 44, id);
+    const omuzY = cy - (R(o.d1) + R(o.d2)) / 2;
+    w += cerceve(GV.x1 + 20, yT - 112, 'tsalgi', r.t4, { datum: ['A-B'] }).svg + `<path d="M${GV.x1 + 30} ${yT - 90} V${omuzY - 6} L${GV.x1 + 2} ${omuzY}" fill="none" stroke="${INK}" marker-end="url(#${id}k)"/>`;
+    const f4 = sag(GV.x2 - 30, yT - 112, 'tsalgi', r.t4);
+    w += f4.svg + `<path d="M${GV.x2 - 30} ${yT - 90} V${omuzY - 6} L${GV.x2 - 2} ${omuzY}" fill="none" stroke="${INK}" marker-end="url(#${id}k)"/>`;
+    w += cerceve(16, yT - 112, 'salgi', r.ucSal, { datum: ['A-B'] }).svg + `<path d="M${26} ${yT - 90} V${cy - R(o.d3) - 30} L${U3.x1 + 3} ${cy - R(o.d3)}" fill="none" stroke="${INK}" marker-end="url(#${id}k)"/>`;
+    w += t(xx + 10, cy + 4, '', { a: 'start' });
+    // Kesit A–A (kama kanalı)
+    if (r.kama) {
+      const k = r.kama, rr = 62, s2 = rr / (o.d3 / 2), kxC = 190, kyC = 640;
+      const bw = k.b * s2, dt = k.t1 * s2;
+      const yu = kyC - Math.sqrt(Math.max(rr * rr - (bw / 2) ** 2, 0));
+      w += t(kxC, kyC - rr - 46, 'KESİT A–A', { s: 10.5, c: GRI });
+      w += `<path d="M${kxC - bw / 2} ${yu} V${kyC - rr + dt} H${kxC + bw / 2} V${yu} A${rr} ${rr} 0 1 1 ${kxC - bw / 2} ${yu} Z" fill="url(#${id}h)" stroke="${INK}" stroke-width="2"/>`;
+      w += `<path d="M${kxC - rr - 12} ${kyC} H${kxC + rr + 12} M${kxC} ${kyC - rr - 12} V${kyC + rr + 12}" stroke="${GRI}" stroke-width=".8" stroke-dasharray="10 3 2 3"/>`;
+      w += `<path d="M${kxC - bw / 2} ${kyC - rr - 2} V${kyC - rr - 30} M${kxC + bw / 2} ${kyC - rr - 2} V${kyC - rr - 30}" stroke="${MAVI}" stroke-width=".7"/><line x1="${kxC - bw / 2 - 28}" y1="${kyC - rr - 24}" x2="${kxC - bw / 2}" y2="${kyC - rr - 24}" stroke="${MAVI}" marker-end="url(#${id})"/><line x1="${kxC + bw / 2 + 28}" y1="${kyC - rr - 24}" x2="${kxC + bw / 2}" y2="${kyC - rr - 24}" stroke="${MAVI}" marker-end="url(#${id})"/>`;
+      w += t(kxC + bw / 2 + 32, kyC - rr - 20, `${nf(k.b)} N9 (0/−${tf(k.alt)})`, { c: MAVI, s: 11.5, a: 'start' });
+      const xdd = kxC + rr + 28;
+      w += `<path d="M${kxC + bw / 2 + 2} ${kyC - rr + dt} H${xdd + 6} M${kxC} ${kyC + rr} H${xdd + 6}" stroke="${MAVI}" stroke-width=".7"/><line x1="${xdd}" y1="${kyC - rr + dt}" x2="${xdd}" y2="${kyC + rr}" stroke="${MAVI}" ${ok(id)}/>`;
+      w += t(xdd + 6, kyC + 16, `${nf(k.derin)} (0/−${tf(k.dTol)})`, { c: MAVI, s: 11.5, a: 'start' });
+      w += cerceve(kxC - 150, kyC + rr + 22, 'simetri', k.sim, { datum: ['C'] }).svg + `<path d="M${kxC - 140} ${kyC + rr + 22} V${kyC - rr + dt / 2} H${kxC - bw / 2}" fill="none" stroke="${INK}" marker-end="url(#${id}k)"/>`;
+    }
+    w += antet(VW - 445, VH - 120, r.v, s, `RULMAN SINIFI ${r.rb.ad} İÇİN YATAK TOLERANSLARI (SKF) · ÖLÇEKSİZ`);
+    return w + '</svg>';
+  }
+
+  // ---------------- Genel notlar ----------------
+  const KENAR = ['−0,05…−0,2', '−0,1…−0,3', '−0,2…−0,5', '−0,3…−1'];
+  function notlar(s, r, tip) {
+    const L = [];
+    L.push('TOLERANSLANDIRMA ISO 8015 (BAĞIMSIZLIK İLKESİ) – DATUMLAR ISO 5459.');
+    L.push(`BELİRTİLMEYEN TOLERANSLAR ${r.v.genel}.`);
+    L.push(`YÜZEY PÜRÜZLÜLÜĞÜ ISO 21920-1: AKSİ BELİRTİLMEDİKÇE Ra ${r.v.ra} µm${tip === 'mil' ? `; RULMAN YATAKLARI Ra ${r.rb.ra} µm` : ''}.`);
+    L.push(`KESKİN KENARLARI KIRIN, ÇAPAKLARI ALIN – ISO 13715: DIŞ KENARLAR ${KENAR[r.i]} mm, İÇ KENARLAR EN ÇOK +0,1 mm.`);
+    if (tip !== 'mil' && s.grDelik === 'dis') L.push('DİŞLER ISO 965-1, İÇ DİŞ TOLERANS SINIFI 6H; DİŞ BAŞLANGICINDA 90° HAVŞA.');
+    if (tip === 'mil') {
+      L.push(`RULMAN YATAKLARI ${r.rb.ad} SINIF RULMAN İÇİN: TOPLAM RADYAL SALGI IT${r.rb.it}/2, OMUZ TOPLAM EKSENEL SALGI IT${r.rb.it} (A-B ORTAK EKSENİNE GÖRE).`);
+      L.push('OMUZ KÖŞE YUVARLATMASI RULMANIN r(min) DEĞERİNDEN KÜÇÜK OLMALI.');
+      if (r.kama) L.push('KAMA KANALI DIN 6885-1 (KANAL GENİŞLİĞİ N9 – NORMAL GEÇME; SIKI GEÇME İÇİN P9).');
+      L.push('MERKEZ DELİKLERİ İZİNLİDİR (ISO 6411).');
+    }
+    const mz = malzemeYazi();
+    L.push(mz ? `MALZEME: ${mz}` : 'MALZEME: (Malzeme modülünde seçin).');
+    L.push('MALZEME SERTİFİKASI EN 10204 3.1.');
+    return L.map((x, k) => `${k + 1}. ${x}`).join('\n');
   }
 
   // ---------------- Arayüz ----------------
   function girdi(s) {
-    const sil = s.grSekil === 'silindir';
+    const sek = s.grSekil || 'prizma', sil = sek === 'silindir', mil = sek === 'mil';
     const n = (k, l, st = 1) => `<label class="buyuk">${l}<input type="number" step="${st}" data-num="${k}" value="${s[k] ?? ''}"></label>`;
+    const olc = mil ? n('grMilL', 'Toplam boy (mm)') + n('grMilD1', 'Rulman yatağı çapı (mm)') + n('grMilB', 'Yatak genişliği (mm)') + n('grMilD2', 'Gövde çapı (mm)') + n('grMilD3', 'Uç çapı (mm)') + n('grMilL3', 'Uç boyu (mm)')
+      : sil ? n('grOD', 'Dış çap (mm)') + n('grID', 'İç çap (mm, dolu = 0)') + n('grT', 'Kalınlık / boy (mm)') : n('grL', 'Uzunluk (mm)') + n('grW', 'Genişlik (mm)') + n('grH', 'Yükseklik / kalınlık (mm)');
     return `<div class="card"><h3>1 · Parça şekli ve ölçüleri</h3>
-      <div class="seg" data-bind="grSekil"><button data-v="prizma">▭ Prizmatik (blok, plaka)</button><button data-v="silindir">◯ Silindirik (flanş, disk, burç)</button></div>
-      <div class="row4 mt">${sil ? n('grOD', 'Dış çap (mm)') + n('grID', 'İç çap (mm, dolu = 0)') + n('grT', 'Kalınlık / boy (mm)') : n('grL', 'Uzunluk (mm)') + n('grW', 'Genişlik (mm)') + n('grH', 'Yükseklik / kalınlık (mm)')}
-        <div><div class="small">Delik yerleşimi</div><button class="gear" id="grYeni" type="button">🎲 Yeni delik düzeni</button></div></div>
-      <div class="row-inline mt"><div><div class="small">Deliklerin işlevi</div>
-        <div class="seg" data-bind="grDelik"><button data-v="gecis">Geçiş deliği (cıvata + somun)</button><button data-v="dis">Dişli delik (cıvata buraya vidalanır)</button></div></div></div>
+      <div class="seg wrap" data-bind="grSekil"><button data-v="prizma">▭ Prizmatik (blok, plaka)</button><button data-v="silindir">◯ Silindirik (flanş, disk, burç)</button><button data-v="mil">━ Mil (iki rulman yataklı)</button></div>
+      <div class="row4 mt">${olc}
+        ${mil ? '' : '<div><div class="small">Delik yerleşimi</div><button class="gear" id="grYeni" type="button">🎲 Yeni delik düzeni</button></div>'}</div>
+      ${mil ? `<div class="row-inline mt"><div><div class="small">Rulman yatağı geçmesi (dönen iç bilezik)</div>
+        <div class="seg" data-bind="grMilFit"><button data-v="js">js – hafif yük</button><button data-v="k">k – normal yük</button><button data-v="m">m – ağır yük</button></div></div>
+        <label class="row-inline small"><input type="checkbox" data-chk="grMilKama" ${s.grMilKama !== false ? 'checked' : ''}> Uçta kama kanalı (DIN 6885-1)</label></div>`
+      : `<div class="row-inline mt"><div><div class="small">Deliklerin işlevi</div>
+        <div class="seg" data-bind="grDelik"><button data-v="gecis">Geçiş deliği (cıvata + somun)</button><button data-v="dis">Dişli delik (cıvata buraya vidalanır)</button></div></div></div>`}
       <h3 class="mt">2 · İşleme seviyesi</h3>
       <div class="seg" data-bind="grSeviye">${SEVIYE.map((v, i) => `<button data-v="${i}">${v.ad}</button>`).join('')}</div>
-      <p class="hint">Aynı parça ve aynı delik düzeni dört seviyede çizilir. Datumlar: <b>A</b> ${sil ? 'oturma yüzü' : 'alt yüz'} (birincil), <b>B</b> ${sil ? (s.grID > 0 ? 'iç çap ekseni' : 'dış çap ekseni') : 'ön yan yüz'} (ikincil), <b>C</b> ${sil ? 'pim deliği (açısal konum)' : 'sol yan yüz'} (üçüncül).</p>
+      <label class="row-inline small mt"><input type="checkbox" data-chk="grGenelGoster" ${s.grGenelGoster !== false ? 'checked' : ''}> Genel toleransları ölçülerin yanında gri olarak göster (öğretici; gerçek resimde yazılmaz)</label>
+      <p class="hint">${mil ? 'Datumlar: <b>A</b> ve <b>B</b> iki rulman yatağının eksenleri – birlikte <b>A-B ortak ekseni</b>; <b>C</b> uç ekseni (kama kanalı simetrisi için). Mil, rulmanların döndüğü eksene göre ölçülür.'
+        : `Aynı parça ve aynı delik düzeni dört seviyede çizilir. Datumlar: <b>A</b> ${sil ? 'oturma yüzü' : 'alt yüz'} (birincil), <b>B</b> ${sil ? (s.grID > 0 ? 'iç çap ekseni' : 'dış çap ekseni') : 'ön yan yüz'} (ikincil), <b>C</b> ${sil ? 'pim deliği (açısal konum)' : 'sol yan yüz'} (üçüncül).`}</p>
     </div><div id="tolSonuc" class="sonuc"></div>`;
+  }
+
+  function notKart(s, r, tip) {
+    const { esc } = U();
+    return `<div class="card"><h3>📝 Resim notları (antet ve genel notlar)</h3>
+      <p class="small">Bu seviyedeki parça için teknik resme yazılacak genel notlar. Malzeme satırı Malzeme modülünde seçtiğiniz malzemeden gelir.</p>
+      <pre class="notbox" id="grNotlar">${esc(notlar(s, r, tip))}</pre><div class="mt"><button class="primary" data-kopya="grNotlar">Kopyala</button></div>
+      <p class="small mt">Kenar değerleri (ISO 13715) seviyeye göre önerilmiş tipik değerlerdir; standart bir tablo değeri değildir.</p></div>`;
+  }
+
+  function sonucMil(s) {
+    const { esc, refs } = U();
+    const h = milHata(s);
+    if (h) return `<div class="card"><div class="warnbox">${esc(h)}</div></div>`;
+    const i = Math.min(3, Math.max(0, +s.grSeviye || 0));
+    const R = [0, 1, 2, 3].map(k => degerlerMil(s, k)), r = R[i], o = r.o;
+    if (r.seat.hata) return `<div class="card"><div class="warnbox">${esc(r.seat.hata)}</div></div>`;
+    const ust = v => v === 0 ? '0' : (v > 0 ? '+' : '−') + tf(Math.abs(v) / 1000);
+    const sat = (ad, fn) => `<tr><td>${ad}</td>${R.map(x => `<td class="num ${x.i === i ? 'sec' : ''}">${fn(x)}</td>`).join('')}</tr>`;
+    const tablo = `<table class="karsi"><thead><tr><th></th>${R.map(x => `<th class="num ${x.i === i ? 'sec' : ''}">${x.v.ad}</th>`).join('')}</tr></thead><tbody>
+      ${sat('Rulman tolerans sınıfı (öneri)', x => x.rb.ad)}
+      ${sat(`Rulman yatağı Ø${nf(o.d1)}`, x => `${x.fit}${x.rb.kal} (${ust(x.seat.ust)}/${ust(x.seat.alt)})`)}
+      ${sat('Yatak toplam radyal salgısı ↗↗ A-B', x => `IT${x.rb.it}/2 = ${tf(x.t3)}`)}
+      ${sat('Omuz toplam eksenel salgısı ↗↗ A-B', x => `IT${x.rb.it} = ${tf(x.t4)}`)}
+      ${sat(`Uç Ø${nf(o.d3)}`, x => `h${x.v.it} (${ust(x.uc.ust)}/${ust(x.uc.alt)})`)}
+      ${sat('Uç dairesel salgısı ↗ A-B', x => `${tf(x.ucSal)} (kalite ${x.v.gr})`)}
+      ${r.kama ? sat(`Kama kanalı ${r.kama.b}×${r.kama.h}`, x => `N9 · simetri ${tf(x.kama.sim)}`) : ''}
+      ${sat(`Boylar (ör. toplam ${nf(o.L, 0)})`, x => `±${tf(genelTol(o.L, sinifHarf(x.v)))} (${x.v.genel})`)}
+      ${sat('Yatak yüzeyi', x => 'Ra ' + x.rb.ra)}
+      ${sat('Diğer yüzeyler', x => 'Ra ' + x.v.ra)}
+      ${sat('Göreli maliyet', x => '₺'.repeat(x.v.mal))}
+    </tbody></table>`;
+    const kontrol = [
+      [r.t3 <= (r.seat.it / 1000) / 2 + 1e-9, `Yatak salgısı (${tf(r.t3)}) yatak çap toleransının yarısından (${tf(r.seat.it / 2000)}) küçük.`],
+      [r.ucSal >= r.t3 - 1e-9, `Ucun salgısı (${tf(r.ucSal)}) yatak salgısından gevşek: uç, yataklardan hassas işlenmek zorunda değil.`],
+      [!(r.kama) || r.kama.b < o.d3 / 2, 'Kama kanalı genişliği uç çapına uygun (DIN 6885-1 tablosundan).']
+    ];
+    return `<div class="card"><h3>${esc(r.v.ad)} işleme – örnek mil resmi</h3>
+      <div class="gdt-kap">${milSvg(s, r)}</div>
+      <div class="mt">${kontrol.map(([okm, m]) => `<div class="madde ${okm ? 'iyi' : 'kotu'}">${okm ? '✔' : '✖'} ${esc(m)}</div>`).join('')}</div>
+      ${i === 3 ? '<div class="warnbox mt">Kaba seviye milin yalnız rulman olmayan yüzeyleri için anlamlıdır: rulman yatakları her seviyede taşlama veya hassas tornalama ister.</div>' : ''}
+    </div>
+    <div class="card"><h3>Dört seviyenin karşılaştırması</h3>${tablo}</div>
+    ${notKart(s, r, 'mil')}
+    <div class="card"><h3>Değerler nereden geliyor?</h3><ul class="liste">
+      <li><b>Rulman yatağı:</b> SKF yatak geometrik toleransları – Normal sınıf rulman için toplam radyal salgı IT5/2 ve omuz toplam eksenel salgısı IT5; P6 için IT4/2 ve IT4; P5 için IT3/2 ve IT3. IT değeri yatak çapına göre ISO 286’dan alınır ve tercih edilen değere yuvarlanır. Geçme sınıfı yüke göre seçilir (dönen iç bilezikte hafif yük js, normal k, ağır m); çok hassas seviyede bir kalite sıkı (ör. k5).</li>
+      <li><b>Uç salgısı ve kama simetrisi:</b> GB/T 1184-1996 Ek B eş eksenlilik–simetri–salgı tablosu; seviyeler kalite 5 / 7 / 9 / 11.</li>
+      <li><b>Kama kanalı:</b> DIN 6885-1 – uç çapına göre b × h ve mil kanal derinliği t1; kanal genişliği N9 (normal) veya P9 (sıkı); derinlik toleransı b ≤ 6 için +0,1, daha büyükte +0,2 (resimde d − t1 için 0 / −0,1 veya 0 / −0,2).</li>
+      <li><b>Boylar:</b> ISO 2768-1 genel toleransı (resimde gri gösterilen değerler).</li></ul>
+      ${refs([['skfYatak', 'Yatak salgıları IT5/2 – IT5.'], ['iso286', 'IT değerleri ve k/m/js sapmaları.'], ['gbSalgi', 'Salgı ve simetri kalite tablosu.'], ['din6885', 'Kama kanalı ölçüleri ve toleransları.'], ['iso2768', 'Genel toleranslar.'], ['iso13715', 'Kenar durumu.'], ['iso21920', 'Yüzey pürüzlülüğü gösterimi.']])}</div>`;
   }
 
   function sonuc(s) {
     const { esc, refs } = U();
+    if (s.grSekil === 'mil') return sonucMil(s);
     const sil = s.grSekil === 'silindir';
     const olc = sil ? [s.grOD, s.grT] : [s.grL, s.grW, s.grH];
     if (olc.some(x => !(x > 0)) || (sil && s.grID > 0 && s.grID >= s.grOD)) return '<div class="card"><div class="warnbox">Ölçüleri kontrol edin (tüm ölçüler pozitif, iç çap dış çaptan küçük olmalı).</div></div>';
@@ -447,7 +692,9 @@
       ${sat('Geometrik tolerans kalitesi (GB/T 1184 Ek B)', x => x.v.gr)}
       ${sat('Boyut kalitesi (ISO 286)', x => 'IT' + x.v.it)}
       ${sil ? sat('Dış çap', x => `h${x.v.it} (${ust(x.od.ust)}/${ust(x.od.alt)})`) + (s.grID > 0 ? sat('İç çap (datum B)', x => `H${x.v.it} (${ust(x.id.ust)}/${ust(x.id.alt)})`) : '') : ''}
+      ${sil ? '' : sat(`Uzunluk ${nf(s.grL, 0)} / genişlik ${nf(s.grW, 0)}`, x => `±${tf(genelTol(s.grL, sinifHarf(x.v)))} / ±${tf(genelTol(s.grW, sinifHarf(x.v)))}`)}
       ${sat('Kalınlık', kal)}
+      ${sil ? (s.grID > 0 ? sat(`Dış çap dairesel salgısı ↗ B (d = ${nf(s.grOD, 0)})`, x => tf(x.odSal)) + sat(`Delik silindirikliği (datum B, d = ${nf(s.grID, 0)})`, x => tf(x.boreSil)) : sat(`Dış çap daireselliği (d = ${nf(s.grOD, 0)})`, x => tf(x.odDaire))) : ''}
       ${sat(`Düzlemsellik – datum A (L = ${nf(r.flatL, 0)})`, x => yildiz(tf(x.flatA), x.flatAyar))}
       ${sil ? (s.grID > 0 ? sat(`Delik ekseni diklik ⊥ A (L = ${nf(r.perpBoreL, 0)})`, x => 'Ø' + tf(x.perpBore)) : '')
         : sat(`Diklik B ⊥ A (L = ${nf(r.perpBL, 0)})`, x => tf(x.perpB)) + sat(`Diklik C ⊥ A, B (L = ${nf(r.perpCL, 0)})`, x => tf(x.perpC))}
@@ -464,6 +711,7 @@
       (() => { const sn = r.v.genel.slice(-1); const okk = r.flatA <= g2(G2D, sn, r.flatL) && [[r.perpB, r.perpBL], [r.perpC, r.perpCL], [r.perpBore, r.perpBoreL]].every(([v, L]) => !(v > 0) || v <= g2(G2P, sn, L));
         return [okk, `Resimdeki düzlemsellik ve diklik değerleri antetteki genel sınıfın (${r.v.genel}: düzlemsellik ${tf(g2(G2D, sn, r.flatL))}) değerlerinden sıkı; genel tolerans yalnızca yazılmayan özelliklere uygulanır.`]; })()
     ];
+    if (sil && r.boreSil) kontrol.push([r.boreSil < r.odSal, `Datum B silindirikliği (${tf(r.boreSil)}) dış çap salgısından (${tf(r.odSal)}) küçük.`]);
     return `<div class="card">
       <h3>${esc(r.v.ad)} işleme – örnek teknik resim</h3>
       ${buyuk ? '<div class="warnbox">500 mm üzerindeki ölçülerde ISO 286 tablosunun son aralığı kullanıldı.</div>' : ''}
@@ -472,6 +720,7 @@
       <p class="small mt"><b>Tipik üretim:</b> ${esc(r.v.yontem)}.${r.pos ? ` <b>Konum toleransı:</b> ${r.pos.proj ? 'sabit bağlantı' : 'yüzen bağlantı'}, ${r.pos.formul} = ${tf(r.pos.T)} mm (karşı parçada ISO 273 ${r.pos.seriAd} seri geçiş deliği).${r.pos.proj ? ` Dişli delikte tolerans bölgesi, karşı parça kalınlığı kadar dışarı izdüşürülür (Ⓟ ${nf(r.pos.proj)}; örnekte bu parçanın kalınlığı kullanıldı).` : ''}` : ''}</p>
     </div>
     <div class="card"><h3>Dört seviyenin karşılaştırması</h3>${tablo}</div>
+    ${notKart(s, r, sil ? 'silindir' : 'prizma')}
     <div class="card"><h3>Değerler nereden geliyor?</h3>
       <ul class="liste">
         <li><b>Geometrik toleranslar:</b> GB/T 1184-1996 Ek B kalite tabloları (ISO 2768-2 ile eşdeğer standardın, resme yazılacak toleranslar için verdiği 1–12 kaliteleri). Düzlemsellik “doğrusallık–düzlemsellik” tablosundan, diklik ve paralellik “paralellik–diklik–eğiklik” tablosundan okunur. Seviyeler: çok hassas kalite 5, hassas 7, standart 9, kaba 11.</li>
@@ -481,9 +730,10 @@
         <li><b>Boyut toleransları:</b> ISO 286 – çok hassas IT6, hassas IT7, standart IT9, kaba IT11. Standart ve kaba seviyede kalınlık ayrıca yazılmaz.</li>
         <li><b>Konum toleransı:</b> ASME Y14.5 bağlantı formülleri. Yüzen bağlantı (iki parçada geçiş deliği) T = H − F; sabit bağlantı (bir parçada diş) T = (H − F)/2 ve Ⓟ. H: ISO 273 geçiş deliği (çok hassas ve hassas ince seri, standart orta, kaba kaba seri), F: cıvata anma çapı. Konum toleransını işleme seviyesi değil deliğin işlevi belirler; seviye yalnızca geçiş deliği serisini değiştirir.</li>
         <li><b>Silindirikte C pim deliği:</b> açısal konumu tanımlar; konum toleransı delik grubununkinin yarısı alındı. Bu bir öneridir, standart tablo değeri değildir.</li>
-        <li>Salgı ve silindiriklik için kalite tablolarını iki kaynaktan doğrulayamadığım için resme yazılmadı; bu özellikler antetteki genel toleransla sınırlıdır.</li>
+        <li><b>Salgı, dairesellik, silindiriklik:</b> GB/T 1184-1996 Ek B “eş eksenlilik–simetri–salgı” ve “dairesellik–silindiriklik” tabloları, aynı kalite (5 / 7 / 9 / 11). Silindirikte delik datum B ise dış çapa B’ye göre dairesel salgı, delik yoksa dış çapa dairesellik yazılır.</li>
+        <li><b>Genel toleranslar resimde:</b> ölçülerin yanındaki gri ± değerler antetteki ISO 2768-1 sınıfından gelir (öğretici gösterim). Kaba işlemede aynı ölçünün toleransı çok hassas işlemenin 5–6 katıdır (ör. 120 mm: f ±0,15, m ±0,3, c ±0,8).</li>
       </ul>
-      ${refs([['gb1184', 'Ek B kalite tabloları: düzlemsellik ve paralellik/diklik.'], ['gb1184genel', 'Genel tolerans kuralları (paralellik = boyut toleransı veya düzlemselliğin büyüğü).'], ['iso286', 'IT kaliteleri ve h/H sapmaları.'], ['iso2768', 'Genel doğrusal toleranslar.'], ['iso27682', 'Genel geometrik toleranslar H, K, L.'], ['asmeY145', 'Yüzen/sabit bağlantı formülleri.'], ['iso273', 'Geçiş deliği serileri.'], ['iso5459', 'Datum sistemi A-B-C.'], ['iso8015', 'Bağımsızlık ilkesi.']])}
+      ${refs([['gb1184', 'Ek B kalite tabloları: düzlemsellik ve paralellik/diklik.'], ['gb1184genel', 'Genel tolerans kuralları (paralellik = boyut toleransı veya düzlemselliğin büyüğü).'], ['iso286', 'IT kaliteleri ve h/H sapmaları.'], ['iso2768', 'Genel doğrusal toleranslar.'], ['iso27682', 'Genel geometrik toleranslar H, K, L.'], ['asmeY145', 'Yüzen/sabit bağlantı formülleri.'], ['iso273', 'Geçiş deliği serileri.'], ['iso5459', 'Datum sistemi A-B-C.'], ['iso8015', 'Bağımsızlık ilkesi.'], ['gbSalgi', 'Salgı tablosu.'], ['gbYuv', 'Dairesellik/silindiriklik tablosu.'], ['iso13715', 'Kenar durumu.'], ['iso21920', 'Yüzey pürüzlülüğü gösterimi.']])}
     </div>`;
   }
 

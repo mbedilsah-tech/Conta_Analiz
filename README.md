@@ -53,6 +53,13 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.4 – Örnek teknik resim (GD&T) güçlendirildi
+
+- **Yeni parça tipi – Mil (iki rulman yataklı):** A-B ortak ekseni; rulman yatakları için SKF toleransları (Normal: toplam radyal salgı IT5/2, omuz eksenel salgı IT5; P6: IT4/2–IT4; P5: IT3/2–IT3), yatak geçmesi js/k/m, uç çapı h6…h11 ve dairesel salgı, DIN 6885-1 kama kanalı (N9, derinlik, simetri) ve kesit A–A.
+- **Yeni GD&T sembolleri ve tabloları:** dairesel/toplam salgı, dairesellik, silindiriklik, eş eksenlilik, simetri, doğrusallık, profil, eğiklik; GB/T 1184 Ek B salgı ve dairesellik/silindiriklik tabloları. Silindirik parçada dış çap salgısı ve delik silindirikliği.
+- **Seviyeye göre toleranslar görünür:** genel toleranslar (ISO 2768-1 f/m/c) her ölçünün yanında gri olarak gösterilir (kapatılabilir); karşılaştırma tablosunda uzunluk/genişlik/boy toleransları.
+- **Resim notları ve antet:** ISO 8015, ISO 2768, ISO 21920-1 yüzey, ISO 13715 kenar, ISO 965-1 diş, DIN 6885-1, ISO 6411 merkez deliği ve Malzeme modülünden gelen malzeme notu; antette malzeme ve 1. açı izdüşüm (ISO 5456-2).
+
 ## v2.3 – Not taslaklarım
 
 - Malzeme modülünde **📋 Not taslaklarım** sekmesi: teknik resim notu şablonunu bir kez yazarsınız; `{MALZEME_TAM}`, `{KIMYASAL_STD}`, `{URUN_STD}`, `{TOLERANS_STD}`, `{KAPLAMA_NOTU}`, `{ISIL_ISLEM_NOTU}`, `{SERTIFIKA}` … gibi alanlar seçilen malzemeye (Al, çelik, titanyum …), ürün şekline ve kaplamaya göre otomatik dolar. `{?Kalınlık}` gibi alanlar kullanıcıya sorulur.
