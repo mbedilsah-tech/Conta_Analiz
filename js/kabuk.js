@@ -78,10 +78,7 @@
           <div class="navnote">Değerler standart ve kataloglardan derlenmiş başlangıç değerleridir; her bölümün altında kaynakları var.</div></nav>
         <div class="mmain"><div class="konum"><button class="mobil-menu" data-menu-ac>☰ Bölümler</button><span class="konum-yol"></span></div></div></div>`;
       alan.querySelector('.mmain').appendChild(kok);
-      // Modülün kendi sekme çubuğu ve geri düğmesi artık soldaki menüde
-      const eskiSekme = kok.querySelector(`:scope > [data-bind="${n.key}"]`); if (eskiSekme) eskiSekme.classList.add('kabuk-gizli');
-      const p = eskiSekme && eskiSekme.previousElementSibling; if (p && p.tagName === 'P' && /Ne yapmak/.test(p.textContent)) p.classList.add('kabuk-gizli');
-      kok.querySelectorAll(':scope > .modbaslik [data-modul-git="ana"]').forEach(b => b.classList.add('kabuk-gizli'));
+      // Modülün üstteki sekme çubuğu da yerinde kalır; soldaki menüyle aynı seçimi gösterir.
       U().syncControls();
     }
     const b = bolumBul(md, aktif) || n.gruplar[0][1][0];

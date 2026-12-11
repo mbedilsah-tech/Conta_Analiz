@@ -53,6 +53,10 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.6.1
+
+- Modüllerin üstteki sekme çubukları (ve “← Ana menü” düğmesi) geri geldi; soldaki menüyle birlikte çalışır, ikisi de aynı seçimi gösterir.
+
 ## v2.6 – Tema, ana ekran araması, adım göstergesi
 
 - **Tema:** Açık / Koyu / Sistem (Ayarlar › Görünüm) ve üst çubukta 🌙/☀️ hızlı geçiş; seçim hatırlanır, sayfa açılırken titreme olmaz. Teknik resimler koyu temada da beyaz kâğıt üzerinde kalır.
