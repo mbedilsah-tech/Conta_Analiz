@@ -53,6 +53,15 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.5 – Ortak arayüz (kullanıcı deneyimi)
+
+- **Her modülde soldan menü:** Malzeme, Tolerans, Sızdırmazlık ve Cıvata modülleri de Conta gibi sol menüyle çalışır; bölümler işe göre gruplu (Seç · Kontrol et · Resme yaz · Bilgi / Hesapla · Çiz · Tablolar · Öğren).
+- **Modüller arası geçiş:** menünün üstündeki simgelerle ana menüye dönmeden başka modüle geçilir (Conta modülünde de).
+- **Konum çubuğu:** içeriğin üstünde “Modül › Bölüm – kısa açıklama”.
+- **Hızlı arama (Ctrl+K):** tüm modüllerdeki her bölüm aranır (“galvanik”, “H7”, “desikant”, “kanal” …); ok tuşları ve Enter ile gidilir.
+- **Yeni ana ekran:** arama kutusu, modül kartları ve en çok kullanılan bölümlere kısa yollar.
+- **Telefon:** sol menü “☰ Bölümler” düğmesiyle açılan çekmece olur; dışına dokununca kapanır.
+
 ## v2.4 – Örnek teknik resim (GD&T) güçlendirildi
 
 - **Yeni parça tipi – Mil (iki rulman yataklı):** A-B ortak ekseni; rulman yatakları için SKF toleransları (Normal: toplam radyal salgı IT5/2, omuz eksenel salgı IT5; P6: IT4/2–IT4; P5: IT3/2–IT3), yatak geçmesi js/k/m, uç çapı h6…h11 ve dairesel salgı, DIN 6885-1 kama kanalı (N9, derinlik, simetri) ve kesit A–A.
