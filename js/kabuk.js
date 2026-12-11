@@ -104,12 +104,70 @@
     const ik = {}; alan.querySelectorAll('.ana-kart button[data-modul-git]').forEach(b => { const v = b.querySelector('svg'); if (v) ik[b.dataset.modulGit] = v.outerHTML; });
     alan.innerHTML = `<div class="ana2">
       <h2>Ne yapmak istiyorsunuz?</h2>
-      <button class="ana-ara" data-ara-ac>🔍 Bölüm ara: “galvanik”, “H7”, “desikant”, “kanal”… <kbd>Ctrl K</kbd></button>
+      <div class="ana-ara-kap"><input id="anaAraGir" class="ana-ara" placeholder="🔍  Ne arıyorsunuz? Bölüm (galvanik, H7, desikant, kanal) veya malzeme / kod (6061, 42CrMo4, A240 316L)" autocomplete="off"><div id="anaAraList" class="ara-list ana-ara-list"></div></div>
       <div class="ana2-kartlar">${MODULLER.map(m => `<div class="ana2-kart">
         <button class="ana2-bas" data-modul-git="${m.id}"><span class="ana2-ik">${ik[m.id] || m.ikon}</span><span><b>${esc(m.ad === 'Malzeme' ? 'Malzeme ve kaplama' : m.ad === 'Cıvata' ? 'Cıvata ve tork' : m.ad === 'Tolerans' ? 'Geometrik tolerans' : m.ad)}</b><em>${esc(ACIKLAMA[m.id])}</em></span></button>
         <div class="kisa">${(KISA[m.id] || []).map(([h, a]) => `<button data-git="${m.id}:${h.replace(/^c:/, '')}">${esc(a)} ›</button>`).join('')}</div></div>`).join('')}</div>
       <p class="small ana2-not">Her modülde sol menüden bölümler arasında geçebilir, üstteki simgelerle diğer modüle atlayabilirsiniz. Tüm hesaplar internetsiz çalışır.</p></div>`;
   }
+
+  document.addEventListener('input', e => {
+    if (e.target.id !== 'anaAraGir') return;
+    const L = ara(e.target.value, false), el = document.getElementById('anaAraList');
+    el.innerHTML = e.target.value.trim() ? (L.length ? L.slice(0, 10).map((x, i) => satirHtml(x, i === 0)).join('') : BOS) : '';
+    el.classList.toggle('dolu', !!e.target.value.trim());
+  });
+  document.addEventListener('keydown', e => {
+    if (e.target.id !== 'anaAraGir' || e.key !== 'Enter') return;
+    const b = document.querySelector('#anaAraList button'); if (b) b.click();
+  });
+
+  // ---------- Tema (açık / koyu / sistem) ----------
+  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function temaUygula() {
+    const t = (U() && U().S().tema) || 'sistem';
+    const koyu = t === 'koyu' || (t === 'sistem' && mq && mq.matches);
+    document.documentElement.dataset.tema = koyu ? 'koyu' : 'acik';
+    const b = document.getElementById('temaDug'); if (b) { b.textContent = koyu ? '☀️' : '🌙'; b.title = koyu ? 'Açık temaya geç' : 'Koyu temaya geç'; }
+  }
+  if (mq && mq.addEventListener) mq.addEventListener('change', temaUygula);
+  document.addEventListener('click', e => { if (e.target.closest('[data-bind="tema"]')) setTimeout(temaUygula, 0); });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#temaDug')) return;
+    const S = U().S(); S.tema = document.documentElement.dataset.tema === 'koyu' ? 'acik' : 'koyu'; U().changed(false); temaUygula();
+  });
+
+  // ---------- Adım göstergesi (Malzeme seçimi) ----------
+  const ADIM = [['①', 'Malzeme'], ['②', 'Üretim şekli'], ['③', 'Özellikler'], ['④', 'Kaplama'], ['⑤', 'Kodlar'], ['⑥', 'Üretim bilgisi']];
+  let gozcu = null;
+  function adimlar(md) {
+    const alan = document.getElementById('modulAlan');
+    const eski = alan && alan.querySelector('.adim-cubuk'); 
+    const S = U().S();
+    if (md !== 'malzeme' || S.mSekme !== 'malz') { if (eski) eski.remove(); return; }
+    const kartlar = ADIM.map(([n]) => [...alan.querySelectorAll('.mmain .card > h3')].find(h => h.textContent.trim().startsWith(n))).map(h => h && h.parentElement);
+    const V = g.MVERI, al = S.mAile === 'al';
+    const m = al ? V.ALUMINYUM.find(x => x.kod === S.alSec) : V.CELIK.find(x => x.kod === S.celikSec);
+    const FORM = { buk: 'Büküm (sac)', dolu: 'Doludan işleme', profil: 'Profil', dokum: 'Döküm' };
+    const kap = S.mKap === 'aile' ? 'Önerilen' : S.mKap ? ((V.KAPLAMA.find(k => k.id === S.mKap) || {}).ad || S.mKap) : 'Kaplamasız';
+    const deger = [m ? (al ? 'AA ' + m.kod : m.kod) : 'seçilmedi', FORM[S.mForm] || '—', m ? `Rp ${m.Rp} MPa` : '—', kap, m ? (al ? 'EN AW-' + m.kod : (m.wnr || m.kod)) : '—', 'sıcaklık, işleme, stok'];
+    const tamam = [!!m, !!S.mForm, !!m, true, !!m, !!m];
+    const html = `<div class="adim-cubuk" role="navigation" aria-label="Malzeme seçimi adımları">${ADIM.map(([n, a], i) => kartlar[i] ? `<button data-adim="${i}" class="${tamam[i] ? 'tamam' : ''}"><i>${tamam[i] ? '✓' : n}</i><span><b>${a}</b><em>${esc(deger[i])}</em></span></button>` : '').join('<span class="adim-ok">›</span>')}</div>`;
+    const yer = alan.querySelector('.mmain .konum');
+    if (eski) eski.outerHTML = html; else if (yer) yer.insertAdjacentHTML('afterend', html);
+    kartlar.forEach((k, i) => { if (k) { k.dataset.adimKart = i; k.style.scrollMarginTop = '140px'; } });
+    if (gozcu) gozcu.disconnect();
+    if ('IntersectionObserver' in window) {
+      gozcu = new IntersectionObserver(G => {
+        G.forEach(x => { if (x.isIntersecting) { const i = x.target.dataset.adimKart; document.querySelectorAll('.adim-cubuk button').forEach(b => b.classList.toggle('simdi', b.dataset.adim === i)); } });
+      }, { rootMargin: '-150px 0px -55% 0px' });
+      kartlar.forEach(k => k && gozcu.observe(k));
+    }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-adim]'); if (!b) return;
+    const k = document.querySelector(`[data-adim-kart="${b.dataset.adim}"]`); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   // ---------- Hızlı arama (Ctrl+K) ----------
   function tumBolumler() {
@@ -125,26 +183,34 @@
     let el = document.getElementById('hizliAra');
     if (!el) {
       document.body.insertAdjacentHTML('beforeend', `<div id="hizliAra" class="ara-kap" role="dialog" aria-label="Bölüm ara"><div class="ara-kutu">
-        <input id="hizliAraGir" placeholder="Bölüm ara: galvanik, desikant, H7, kama, sertifika…" autocomplete="off">
+        <input id="hizliAraGir" placeholder="Bölüm veya malzeme ara: galvanik, H7, desikant, 6061, A240 316L…" autocomplete="off">
         <div id="hizliAraList" class="ara-list"></div><div class="ara-ipucu">↑ ↓ seç · Enter git · Esc kapat</div></div></div>`);
       el = document.getElementById('hizliAra');
-      el.addEventListener('click', e => { if (e.target === el) araKapat(); const b = e.target.closest('[data-git]'); if (b) araKapat(); });
+      el.addEventListener('click', e => { if (e.target === el) araKapat(); const b = e.target.closest('[data-git],[data-malz-sec]'); if (b) araKapat(); });
       document.getElementById('hizliAraGir').addEventListener('input', () => { secili = 0; liste(); });
     }
     el.classList.add('acik');
     const gir = document.getElementById('hizliAraGir'); gir.value = ''; secili = 0; liste(); setTimeout(() => gir.focus(), 10);
   }
   function araKapat() { const el = document.getElementById('hizliAra'); if (el) el.classList.remove('acik'); }
-  function bulunan() {
-    const q = norm(document.getElementById('hizliAraGir').value.trim());
+  function ara(qHam, bosTum) {
+    const q = norm((qHam || '').trim());
     const L = tumBolumler();
-    if (!q) return L;
-    return L.filter(x => norm(`${x.ad} ${x.alt || ''} ${x.yol}`).includes(q));
+    const B = !q ? (bosTum ? L : []) : L.filter(x => norm(`${x.ad} ${x.alt || ''} ${x.yol}`).includes(q));
+    let M = [];
+    if (q.length >= 2 && g.MFORM) { try { M = g.MFORM.ara(qHam.trim()).slice(0, 6); } catch (e) { M = []; } }
+    return [...B.map(x => ({ tur: 'b', ...x })), ...M.map(r => ({ tur: 'm', r }))];
   }
+  function satirHtml(x, on) {
+    if (x.tur === 'm') { const m = x.r.m, al = x.r.al; return `<button class="${on ? 'on' : ''}" data-malz-sec="${al ? 'al' : 'celik'}|${esc(m.kod)}"><span class="ai">🧱</span><span><b>${esc(al ? m.en + ' (AA ' + m.kod + ')' : m.kod + (m.wnr && m.wnr !== m.kod ? ' · ' + m.wnr : ''))}</b><em>Malzeme · ${esc(al ? m.temper : m.grup)} · eşleşme: ${esc(x.r.neden)}</em></span></button>`; }
+    return `<button class="${on ? 'on' : ''}" data-git="${x.md}:${x.id}"><span class="ai">${x.ik}</span><span><b>${esc(x.ad)}</b><em>${esc(x.yol)}${x.alt ? ' · ' + esc(x.alt) : ''}</em></span></button>`;
+  }
+  const BOS = '<p class="small" style="padding:10px">Bulunamadı. Bölüm adı (galvanik, H7, desikant…) veya malzeme / kod (6061, 42CrMo4, A240 316L, S31603) yazın.</p>';
+  function bulunan() { return ara(document.getElementById('hizliAraGir').value, true); }
   function liste() {
     const L = bulunan();
     if (secili >= L.length) secili = Math.max(0, L.length - 1);
-    document.getElementById('hizliAraList').innerHTML = L.length ? L.map((x, i) => `<button class="${i === secili ? 'on' : ''}" data-git="${x.md}:${x.id}"><span class="ai">${x.ik}</span><span><b>${esc(x.ad)}</b><em>${esc(x.yol)}${x.alt ? ' · ' + esc(x.alt) : ''}</em></span></button>`).join('') : '<p class="small" style="padding:10px">Bulunamadı. Malzeme veya kod aramak için Malzeme › Malzeme seçimi içindeki arama kutusunu kullanın.</p>';
+    document.getElementById('hizliAraList').innerHTML = L.length ? L.map((x, i) => satirHtml(x, i === secili)).join('') : BOS;
     const on = document.querySelector('#hizliAraList .on'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
   document.addEventListener('keydown', e => {
@@ -154,7 +220,7 @@
     if (e.key === 'Escape') araKapat();
     else if (e.key === 'ArrowDown') { e.preventDefault(); secili++; liste(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); secili = Math.max(0, secili - 1); liste(); }
-    else if (e.key === 'Enter') { e.preventDefault(); const x = bulunan()[secili]; if (x) { araKapat(); git(x.md, x.id); } }
+    else if (e.key === 'Enter') { e.preventDefault(); const b = document.querySelector('#hizliAraList .on'); if (b) { araKapat(); b.click(); } }
   });
   document.addEventListener('click', e => {
     if (e.target.closest('[data-ara-ac]')) { araAc(); return; }
@@ -170,8 +236,11 @@
   g.MODUL.render = function (md, yap) {
     eski(md, yap);
     if (md === 'ana') { document.body.classList.remove('kabuklu'); anaZengin(); }
-    else sar(md);
+    else { sar(md); adimlar(md); }
+    temaUygula();
   };
   contaNav();
-  g.KABUK = { git, sar, araAc, NAV };
+  if (!document.getElementById('temaDug')) { const ay = document.getElementById('ayarAc'); if (ay) ay.insertAdjacentHTML('beforebegin', '<button class="gear" id="temaDug" title="Tema">🌙</button>'); }
+  temaUygula();
+  g.KABUK = { git, sar, araAc, NAV, temaUygula };
 })(window);

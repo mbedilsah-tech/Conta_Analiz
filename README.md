@@ -53,6 +53,12 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.6 – Tema, ana ekran araması, adım göstergesi
+
+- **Tema:** Açık / Koyu / Sistem (Ayarlar › Görünüm) ve üst çubukta 🌙/☀️ hızlı geçiş; seçim hatırlanır, sayfa açılırken titreme olmaz. Teknik resimler koyu temada da beyaz kâğıt üzerinde kalır.
+- **Ana ekranda arama kutusu:** yazdıkça bölümleri ve malzemeleri/kodları (6061, 42CrMo4, A240 316L, S31603 …) listeler; Enter ile ilk sonuca gider. Ctrl+K araması da artık malzemeleri bulur.
+- **Adım göstergesi (Malzeme seçimi):** ① Malzeme → ② Üretim şekli → ③ Özellikler → ④ Kaplama → ⑤ Kodlar → ⑥ Üretim bilgisi; her adımda seçilen değer, tamamlananlarda ✓, kaydırırken bulunulan adım vurgulanır, tıklayınca o karta gider.
+
 ## v2.5 – Ortak arayüz (kullanıcı deneyimi)
 
 - **Her modülde soldan menü:** Malzeme, Tolerans, Sızdırmazlık ve Cıvata modülleri de Conta gibi sol menüyle çalışır; bölümler işe göre gruplu (Seç · Kontrol et · Resme yaz · Bilgi / Hesapla · Çiz · Tablolar · Öğren).

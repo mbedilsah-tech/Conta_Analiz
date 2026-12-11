@@ -612,12 +612,12 @@
         ${mil ? '' : '<div><div class="small">Delik yerleşimi</div><button class="gear" id="grYeni" type="button">🎲 Yeni delik düzeni</button></div>'}</div>
       ${mil ? `<div class="row-inline mt"><div><div class="small">Rulman yatağı geçmesi (dönen iç bilezik)</div>
         <div class="seg" data-bind="grMilFit"><button data-v="js">js – hafif yük</button><button data-v="k">k – normal yük</button><button data-v="m">m – ağır yük</button></div></div>
-        <label class="row-inline small"><input type="checkbox" data-chk="grMilKama" ${s.grMilKama !== false ? 'checked' : ''}> Uçta kama kanalı (DIN 6885-1)</label></div>`
+        <label class="chk small"><input type="checkbox" data-chk="grMilKama" ${s.grMilKama !== false ? 'checked' : ''}> Uçta kama kanalı (DIN 6885-1)</label></div>`
       : `<div class="row-inline mt"><div><div class="small">Deliklerin işlevi</div>
         <div class="seg" data-bind="grDelik"><button data-v="gecis">Geçiş deliği (cıvata + somun)</button><button data-v="dis">Dişli delik (cıvata buraya vidalanır)</button></div></div></div>`}
       <h3 class="mt">2 · İşleme seviyesi</h3>
       <div class="seg" data-bind="grSeviye">${SEVIYE.map((v, i) => `<button data-v="${i}">${v.ad}</button>`).join('')}</div>
-      <label class="row-inline small mt"><input type="checkbox" data-chk="grGenelGoster" ${s.grGenelGoster !== false ? 'checked' : ''}> Genel toleransları ölçülerin yanında gri olarak göster (öğretici; gerçek resimde yazılmaz)</label>
+      <label class="chk small mt"><input type="checkbox" data-chk="grGenelGoster" ${s.grGenelGoster !== false ? 'checked' : ''}> Genel toleransları ölçülerin yanında gri olarak göster (öğretici; gerçek resimde yazılmaz)</label>
       <p class="hint">${mil ? 'Datumlar: <b>A</b> ve <b>B</b> iki rulman yatağının eksenleri – birlikte <b>A-B ortak ekseni</b>; <b>C</b> uç ekseni (kama kanalı simetrisi için). Mil, rulmanların döndüğü eksene göre ölçülür.'
         : `Aynı parça ve aynı delik düzeni dört seviyede çizilir. Datumlar: <b>A</b> ${sil ? 'oturma yüzü' : 'alt yüz'} (birincil), <b>B</b> ${sil ? (s.grID > 0 ? 'iç çap ekseni' : 'dış çap ekseni') : 'ön yan yüz'} (ikincil), <b>C</b> ${sil ? 'pim deliği (açısal konum)' : 'sol yan yüz'} (üçüncül).`}</p>
     </div><div id="tolSonuc" class="sonuc"></div>`;

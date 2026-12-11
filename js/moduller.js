@@ -188,7 +188,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-malz-sec]'); if (!b) return;
     const [tur, kod] = b.dataset.malzSec.split('|'); const s = U().S();
-    s.mSekme = 'malz';
+    s.modul = 'malzeme'; s.mSekme = 'malz';
     if (tur === 'al') { const m = V.ALUMINYUM.find(x => x.kod === kod); s.mAile = 'al'; s.alSeri = String(m.seri); s.alSec = kod; }
     else { const m = V.CELIK.find(x => x.kod === kod); s.mAile = aileOf(m); s.celikGrup = m.gid; s.celikSec = kod; }
     const MF = g.MFORM, m = (tur === 'al' ? V.ALUMINYUM : V.CELIK).find(x => x.kod === kod);
