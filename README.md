@@ -53,6 +53,13 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.7 – Delik / mil toleransı genişletildi ve görselleştirildi
+
+- **ISO 286’nın tamamı:** tüm harfler (delik A…ZC, mil a…zc, j5–j7 dahil) ve IT1–IT18 kaliteleri, 0–500 mm; mil temel sapmaları ince ölçü aralıklarıyla (RoyMech tablosu), delikler ISO 286-1 kurallarıyla (EI = −es, ES = −ei + Δ). Örnek doğrulamalar: Ø40 H7 +25/0, G7 +34/+9, g6 −9/−25, u6 +86/+70, U7 −61/−86; 300 K7 +16/−36.
+- **Abartılı kesit görseli:** seçilen tolerans bölgesi delikte / milde halka olarak çizilir, nominal çap kesikli; H7 → G7 seçilince delik görünür biçimde büyür (H/h ile karşılaştırma çizgisi). Ölçek her çap aralığında sabit, böylece sınıflar arası fark görünür.
+- **Geçme görseli:** delik + mil birlikte; “en gevşek / ortalama / en sıkı” durum seçimi; boşluk mavi, sıkılık kırmızı halka.
+- **Mastar ölçüleri:** tampon (delik) ve halka/çatal (mil) mastar için geçer / geçmez ölçüleri.
+
 ## v2.6.1
 
 - Modüllerin üstteki sekme çubukları (ve “← Ana menü” düğmesi) geri geldi; soldaki menüyle birlikte çalışır, ikisi de aynı seçimi gösterir.

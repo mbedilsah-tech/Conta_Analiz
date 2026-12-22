@@ -6,8 +6,12 @@
   // Ana ölçü aralıkları (mm): "üstü … dahil"
   const ARALIK = [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
   const ARALIK_AD = ['≤ 3', '3–6', '6–10', '10–18', '18–30', '30–50', '50–80', '80–120', '120–180', '180–250', '250–315', '315–400', '400–500'];
-  // Standart tolerans değerleri IT (µm)
+  // Standart tolerans değerleri IT1–IT18 (µm) – ISO 286-1 Tablo 1
   const IT = {
+    1: [0.8, 1, 1, 1.2, 1.5, 1.5, 2, 2.5, 3.5, 4.5, 6, 7, 8],
+    2: [1.2, 1.5, 1.5, 2, 2.5, 2.5, 3, 4, 5, 7, 8, 9, 10],
+    3: [2, 2.5, 2.5, 3, 4, 4, 5, 6, 8, 10, 12, 13, 15],
+    4: [3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20],
     5: [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
     6: [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
     7: [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
@@ -15,63 +19,89 @@
     9: [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
     10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
     11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
-    12: [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630]
+    12: [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630],
+    13: [140, 180, 220, 270, 330, 390, 460, 540, 630, 720, 810, 890, 970],
+    14: [250, 300, 360, 430, 520, 620, 740, 870, 1000, 1150, 1300, 1400, 1550],
+    15: [400, 480, 580, 700, 840, 1000, 1200, 1400, 1600, 1850, 2100, 2300, 2500],
+    16: [600, 750, 900, 1100, 1300, 1600, 1900, 2200, 2500, 2900, 3200, 3600, 4000],
+    17: [1000, 1200, 1500, 1800, 2100, 2500, 3000, 3500, 4000, 4600, 5200, 5700, 6300],
+    18: [1400, 1800, 2200, 2700, 3300, 3900, 4600, 5400, 6300, 7200, 8100, 8900, 9700]
   };
-  // Mil temel sapmaları (µm). d–g: üst sapma es (negatif). k–p: alt sapma ei.
-  const MIL = {
-    d: [-20, -30, -40, -50, -65, -80, -100, -120, -145, -170, -190, -210, -230],
-    e: [-14, -20, -25, -32, -40, -50, -60, -72, -85, -100, -110, -125, -135],
-    f: [-6, -10, -13, -16, -20, -25, -30, -36, -43, -50, -56, -62, -68],
-    g: [-2, -4, -5, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20],
-    h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    k: [0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5],     // IT4–IT7 için
-    m: [2, 4, 6, 7, 8, 9, 11, 13, 15, 17, 20, 21, 23],
-    n: [4, 8, 10, 12, 15, 17, 20, 23, 27, 31, 34, 37, 40],
-    p: [6, 12, 15, 18, 22, 26, 32, 37, 43, 50, 56, 62, 68]
+  // Mil temel sapmaları (µm) – ISO 286-1 Tablo 2/3, ince ölçü aralıkları (RoyMech tablosu)
+  const INCE = [3, 6, 10, 14, 18, 24, 30, 40, 50, 65, 80, 100, 120, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400, 450, 500];
+  // Üst sapma es (a … h) ve j5/j6/j7 alt sapma ei
+  const ES = {
+    a: [-270, -270, -280, -290, -290, -300, -300, -310, -320, -340, -360, -380, -410, -460, -520, -580, -660, -740, -820, -920, -1050, -1200, -1350, -1500, -1650],
+    b: [-140, -140, -150, -150, -150, -160, -160, -170, -180, -190, -200, -220, -240, -260, -280, -310, -340, -380, -420, -480, -540, -600, -680, -760, -840],
+    c: [-60, -70, -80, -95, -95, -110, -110, -120, -130, -140, -150, -170, -180, -200, -210, -230, -240, -260, -280, -300, -330, -360, -400, -440, -480],
+    cd: [-34, -46, -56], d: [-20, -30, -40, -50, -50, -65, -65, -80, -80, -100, -100, -120, -120, -145, -145, -145, -170, -170, -170, -190, -190, -210, -210, -230, -230],
+    e: [-14, -20, -25, -32, -32, -40, -40, -50, -50, -60, -60, -72, -72, -85, -85, -85, -100, -100, -100, -110, -110, -125, -125, -135, -135],
+    ef: [-10, -14, -18], f: [-6, -10, -13, -16, -16, -20, -20, -25, -25, -30, -30, -36, -36, -43, -43, -43, -50, -50, -50, -56, -56, -62, -62, -68, -68],
+    fg: [-4, -6, -8], g: [-2, -4, -5, -6, -6, -7, -7, -9, -9, -10, -10, -12, -12, -14, -14, -14, -15, -15, -15, -17, -17, -18, -18, -20, -20],
+    h: Array(25).fill(0)
   };
-  // r ve s için ince aralıklar (üst sınırlar) ve ei değerleri
-  const INCE = [3, 6, 10, 18, 30, 50, 65, 80, 100, 120, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400, 450, 500];
-  const MIL_INCE = {
-    r: [10, 15, 19, 23, 28, 34, 41, 43, 51, 54, 63, 65, 68, 77, 80, 84, 94, 98, 108, 114, 126, 132],
-    s: [14, 19, 23, 28, 35, 43, 53, 59, 71, 79, 92, 100, 108, 122, 130, 140, 158, 170, 190, 208, 232, 252]
+  const J = { 5: [-2, -2, -2, -3, -3, -4, -4, -5, -5, -7, -7, -9, -9, -11, -11, -11, -13, -13, -13, -16, -16, -18, -18, -20, -20], 6: [-2, -2, -2, -3, -3, -4, -4, -5, -5, -7, -7, -9, -9, -11, -11, -11, -13, -13, -13, -16, -16, -18, -18, -20, -20], 7: [-4, -4, -5, -6, -6, -8, -8, -10, -10, -12, -12, -15, -15, -18, -18, -18, -21, -21, -21, -26, -26, -28, -28, -32, -32] };
+  // Alt sapma ei (k … zc); null = bu ölçüde tanımlı değil
+  const _ = null;
+  const EI = {
+    k: [0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5], // IT4–IT7; diğer kalitelerde 0
+    m: [2, 4, 6, 7, 7, 8, 8, 9, 9, 11, 11, 13, 13, 15, 15, 15, 17, 17, 17, 20, 20, 21, 21, 23, 23],
+    n: [4, 8, 10, 12, 12, 15, 15, 17, 17, 20, 20, 23, 23, 27, 27, 27, 31, 31, 31, 34, 34, 37, 37, 40, 40],
+    p: [6, 12, 15, 18, 18, 22, 22, 26, 26, 32, 32, 37, 37, 43, 43, 43, 50, 50, 50, 56, 56, 62, 62, 68, 68],
+    r: [10, 15, 19, 23, 23, 28, 28, 34, 34, 41, 43, 51, 54, 63, 65, 68, 77, 80, 84, 94, 98, 108, 114, 126, 132],
+    s: [14, 19, 23, 28, 28, 35, 35, 43, 43, 53, 59, 71, 79, 92, 100, 108, 122, 130, 140, 158, 170, 190, 208, 232, 252],
+    t: [_, _, _, _, _, _, 41, 48, 54, 66, 75, 91, 104, 122, 134, 146, 166, 180, 196, 218, 240, 268, 294, 330, 360],
+    u: [18, 23, 28, 33, 33, 41, 48, 60, 70, 87, 102, 124, 144, 170, 190, 210, 236, 258, 284, 315, 350, 390, 435, 490, 540],
+    v: [_, _, _, _, 39, 47, 55, 68, 81, 102, 120, 146, 172, 202, 228, 252, 284, 310, 340, 385, 425, 475, 530, 595, 660],
+    x: [20, 28, 34, 40, 45, 54, 64, 80, 97, 122, 146, 178, 210, 248, 280, 310, 350, 385, 425, 475, 525, 590, 660, 740, 820],
+    y: [_, _, _, _, _, 63, 75, 94, 114, 144, 174, 214, 254, 300, 340, 380, 425, 470, 520, 580, 650, 730, 820, 920, 1000],
+    z: [26, 35, 42, 50, 60, 73, 88, 112, 136, 172, 210, 258, 310, 365, 415, 465, 520, 575, 640, 710, 790, 900, 1000, 1100, 1250],
+    za: [32, 42, 52, 64, 77, 98, 118, 148, 180, 226, 274, 335, 400, 470, 535, 600, 670, 740, 820, 920, 1000, 1150, 1300, 1450, 1600],
+    zb: [40, 50, 67, 90, 108, 136, 160, 200, 242, 300, 360, 445, 525, 620, 700, 780, 880, 960, 1050, 1200, 1300, 1500, 1650, 1850, 2100],
+    zc: [60, 80, 97, 130, 150, 188, 218, 274, 325, 405, 480, 585, 690, 800, 900, 1000, 1150, 1250, 1350, 1550, 1700, 1900, 2100, 2400, 2600]
   };
-  const DELIK_HARF = ['D', 'E', 'F', 'G', 'H', 'JS', 'K', 'M', 'N', 'P', 'R', 'S'];
-  const MIL_HARF = ['d', 'e', 'f', 'g', 'h', 'js', 'k', 'm', 'n', 'p', 'r', 's'];
-  const KALITE = [5, 6, 7, 8, 9, 10, 11, 12];
+  const DELIK_HARF = ['A', 'B', 'C', 'CD', 'D', 'E', 'EF', 'F', 'FG', 'G', 'H', 'JS', 'K', 'M', 'N', 'P', 'R', 'S', 'T', 'U', 'V', 'X', 'Y', 'Z', 'ZA', 'ZB', 'ZC'];
+  const MIL_HARF = ['a', 'b', 'c', 'cd', 'd', 'e', 'ef', 'f', 'fg', 'g', 'h', 'j', 'js', 'k', 'm', 'n', 'p', 'r', 's', 't', 'u', 'v', 'x', 'y', 'z', 'za', 'zb', 'zc'];
+  const KALITE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 
   const ind = d => ARALIK.findIndex(u => d <= u);
   const indInce = d => INCE.findIndex(u => d <= u);
 
   // Tolerans sınıfı → { ust, alt } (µm) veya { hata }
   function sapma(cap, harf, kalite) {
-    const i = ind(cap);
+    const i = ind(cap), j = indInce(cap);
     if (!(cap > 0) || i < 0) return { hata: 'Çap 0–500 mm aralığında olmalı.' };
     const it = IT[kalite] && IT[kalite][i];
-    if (!it) return { hata: 'Bu kalite desteklenmiyor.' };
+    if (!it) return { hata: 'Kalite 1–18 arasında olmalı.' };
     const delik = harf === harf.toUpperCase();
     const h = harf.toLowerCase();
-    const eiMil = () => (h === 'r' || h === 's') ? MIL_INCE[h][indInce(cap)] : MIL[h][i];
+    if (['a', 'b'].includes(h) && cap <= 1) return { hata: `${harf} sınıfı 1 mm’den küçük ölçülerde kullanılmaz.` };
+    if (['cd', 'ef', 'fg'].includes(h) && j > 2) return { hata: `${harf} sınıfı yalnız 10 mm’ye kadar tanımlıdır.` };
+    const esM = () => ES[h][j];
+    const eiM = () => {
+      if (h === 'k') return (kalite >= 4 && kalite <= 7) ? EI.k[j] : 0;
+      return EI[h][j];
+    };
+    if (EI[h] && EI[h][j] == null) return { hata: `${harf} sınıfı Ø${cap} mm için ISO 286’da tanımlı değil (${h === 't' ? '24 mm’den büyük' : h === 'v' ? '14 mm’den büyük' : '18 mm’den büyük'} ölçülerde vardır).` };
     if (!delik) {
       if (h === 'js') return { ust: it / 2, alt: -it / 2, it };
-      if (['d', 'e', 'f', 'g', 'h'].includes(h)) { const es = MIL[h][i]; return { ust: es, alt: es - it, it }; }
-      if (h === 'k') { const ei = (kalite >= 4 && kalite <= 7) ? MIL.k[i] : 0; return { ust: ei + it, alt: ei, it }; }
-      const ei = eiMil(); return { ust: ei + it, alt: ei, it };
+      if (h === 'j') { if (!J[kalite]) return { hata: 'j sınıfı yalnız 5, 6 ve 7 kalitelerinde tanımlıdır.' }; const ei = J[kalite][j]; return { ust: ei + it, alt: ei, it }; }
+      if (ES[h]) { const es = esM(); return { ust: es, alt: es - it, it }; }
+      if (EI[h]) { const ei = eiM(); return { ust: ei + it, alt: ei, it }; }
+      return { hata: 'Desteklenmeyen sınıf.' };
     }
     // Delikler
     if (h === 'js') return { ust: it / 2, alt: -it / 2, it };
-    if (['d', 'e', 'f', 'g', 'h'].includes(h)) { const EI = -MIL[h][i]; return { ust: EI + it, alt: EI, it }; }
-    // K, M, N (≤ IT8) ve P, R, S (≤ IT7): ES = −ei + Δ ; Δ = IT(n) − IT(n−1), ≤ 3 mm’de Δ = 0
-    const delta = i === 0 ? 0 : it - ((IT[kalite - 1] || [])[i] ?? it);
-    if (['k', 'm', 'n'].includes(h)) {
-      if (kalite > 8 || kalite < 6) return { hata: `${harf} sınıfı burada yalnız 6–8 kaliteleri için hesaplanır.` };
-      const ei = h === 'k' ? MIL.k[i] : MIL[h][i];
-      const ES = -ei + delta; return { ust: ES, alt: ES - it, it };
-    }
-    if (['p', 'r', 's'].includes(h)) {
-      if (kalite < 6) return { hata: `${harf} sınıfı burada 6 ve üstü kaliteler için hesaplanır.` };
-      const ES = -eiMil() + (kalite <= 7 ? delta : 0); return { ust: ES, alt: ES - it, it };
-    }
-    return { hata: 'Desteklenmeyen sınıf.' };
+    if (ES[h]) { const EIh = -esM(); return { ust: EIh + it, alt: EIh, it }; }
+    // K … ZC: ES = −ei + Δ (Δ = ITn − IT(n−1), yalnız K/M/N ≤ IT8 ve P…ZC ≤ IT7; ≤ 3 mm’de Δ = 0)
+    const delta = (i === 0 || kalite < 3) ? 0 : it - IT[kalite - 1][i];
+    let ESh;
+    if (h === 'k') ESh = kalite <= 8 ? -EI.k[j] + delta : 0;
+    else if (h === 'm') ESh = kalite <= 8 ? -EI.m[j] + delta : -EI.m[j];
+    else if (h === 'n') ESh = kalite <= 8 ? -EI.n[j] + delta : (cap <= 3 ? -EI.n[j] : 0);
+    else if (EI[h]) ESh = -EI[h][j] + (kalite <= 7 ? delta : 0);
+    else return { hata: 'Desteklenmeyen sınıf.' };
+    return { ust: ESh, alt: ESh - it, it };
   }
 
   // İşleme yöntemi ↔ IT (tipik, yaklaşık)
@@ -165,6 +195,79 @@
     </svg>`;
   }
 
+  // ---------- Abartılı kesit görselleri (tolerans değiştikçe değişir) ----------
+  // Ölçek her çap aralığında sabittir (IT9 ≈ 46 px), böylece H7 → G7 geçişi gerçekten görünür.
+  const olcekK = (cap, maks) => Math.min(46 / itDeger(cap, 9), 75 / Math.max(1, maks));
+  const DELIK_RENK = '#5fb27e', MIL_RENK = '#e2894f', BOS_RENK = '#3d8fd6', SIKI_RENK = '#d64545';
+  function tekGorsel(cap, sinif, r, delik, ref) {
+    // ref: karşılaştırma için H/h sınıfı (aynı kalite)
+    const W = 560, H = 340, cx = 165, cy = 160, R0 = 92;
+    const maks = Math.max(Math.abs(r.ust), Math.abs(r.alt), ref ? Math.max(Math.abs(ref.ust), Math.abs(ref.alt)) : 0);
+    const k = olcekK(cap, maks);
+    const Rx = v => R0 + v * k; // sapma (µm) → yarıçap (px)
+    const rMin = Rx(r.alt), rMax = Rx(r.ust);
+    const f3 = v => U().f(cap + v / 1000, 3);
+    let o = `<svg class="cizim tolgor" viewBox="0 0 ${W} ${H}" role="img" aria-label="${delik ? 'Delik' : 'Mil'} ${sinif} abartılı kesit">
+      <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" fill="#fff" stroke="#c9cec7"/>
+      <defs><pattern id="tgTar" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#9aa39e" stroke-width="1"/></pattern></defs>`;
+    if (delik) {
+      o += `<rect x="${cx - 140}" y="${cy - 140}" width="280" height="280" fill="url(#tgTar)" stroke="#1d2326" stroke-width="1.5"/>`;
+      o += `<circle cx="${cx}" cy="${cy}" r="${rMax}" fill="${DELIK_RENK}" fill-opacity=".35" stroke="${DELIK_RENK}" stroke-width="1.5"/>`;
+      o += `<circle cx="${cx}" cy="${cy}" r="${rMin}" fill="#fff" stroke="${DELIK_RENK}" stroke-width="1.5"/>`;
+    } else {
+      o += `<circle cx="${cx}" cy="${cy}" r="${rMax}" fill="${MIL_RENK}" fill-opacity=".35" stroke="${MIL_RENK}" stroke-width="1.5"/>`;
+      o += `<circle cx="${cx}" cy="${cy}" r="${rMin}" fill="url(#tgTar)" stroke="${MIL_RENK}" stroke-width="1.5"/>`;
+    }
+    if (ref) o += `<circle cx="${cx}" cy="${cy}" r="${Rx(ref.ust)}" fill="none" stroke="#7d8b8f" stroke-width="1.2" stroke-dasharray="2 3"/><circle cx="${cx}" cy="${cy}" r="${Rx(ref.alt)}" fill="none" stroke="#7d8b8f" stroke-width="1.2" stroke-dasharray="2 3"/>`;
+    o += `<circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="#1d2326" stroke-width="1.4" stroke-dasharray="9 4"/>`;
+    o += `<path d="M${cx - 150} ${cy} H${cx + 150} M${cx} ${cy - 150} V${cy + 150}" stroke="#7d8b8f" stroke-width=".7" stroke-dasharray="10 3 2 3"/>`;
+    // açıklamalar (sağda)
+    const lx = 335;
+    const sat = (y, renk, kesik, a, b) => `<line x1="${lx}" y1="${y - 4}" x2="${lx + 26}" y2="${y - 4}" stroke="${renk}" stroke-width="${kesik ? 1.4 : 6}" ${kesik ? `stroke-dasharray="${kesik}"` : 'stroke-opacity=".55"'}/><text x="${lx + 34}" y="${y}" font-size="12.5" fill="#1d2326"><tspan font-weight="700">${a}</tspan></text><text x="${lx + 34}" y="${y + 15}" font-size="11.5" fill="#5d676c">${b}</text>`;
+    o += sat(70, delik ? DELIK_RENK : MIL_RENK, 0, `${sinif} bölgesi`, `Ø${f3(r.alt)} … Ø${f3(r.ust)}`);
+    o += sat(112, '#1d2326', '9 4', 'Nominal ölçü', `Ø${U().f(cap, cap % 1 ? 2 : 0)}`);
+    if (ref) o += sat(154, '#7d8b8f', '2 3', `Karşılaştırma: ${ref.ad}`, `Ø${f3(ref.alt)} … Ø${f3(ref.ust)}`);
+    const yon = (r.alt + r.ust) / 2;
+    const yonMetin = delik ? (r.alt === 0 ? 'Alt sınır tam nominal (H)' : r.alt > 0 ? 'Delik nominalden BÜYÜK' : r.ust <= 0 ? 'Delik nominalden KÜÇÜK' : 'Delik nominalin iki yanında')
+      : (r.ust === 0 ? 'Üst sınır tam nominal (h)' : r.ust < 0 ? 'Mil nominalden KÜÇÜK' : r.alt >= 0 ? 'Mil nominalden BÜYÜK' : 'Mil nominalin iki yanında');
+    o += `<text x="${lx}" y="${ref ? 205 : 165}" font-size="12.5" font-weight="700" fill="${yon === 0 ? '#1d2326' : (delik ? yon > 0 : yon < 0) ? BOS_RENK : SIKI_RENK}">${yonMetin}</text>`;
+    o += `<text x="${lx}" y="${ref ? 222 : 182}" font-size="11.5" fill="#5d676c">${delik ? (r.alt > 0 ? 'Aynı mille boşluk H’ye göre artar.' : r.ust <= 0 ? 'Aynı mille daha sıkı olur.' : r.alt === 0 ? 'Delik esası sisteminin temel deliği.' : 'Geçiş: hafif boşluk veya sıkılık.') : (r.ust < 0 ? 'Aynı delikte boşluk h’ye göre artar.' : r.alt > 0 ? 'Aynı delikte daha sıkı olur.' : r.ust === 0 ? 'Mil esası sisteminin temel mili.' : 'Geçiş: hafif boşluk veya sıkılık.')}</text>`;
+    o += `<text x="12" y="${H - 10}" font-size="10.5" fill="#5d676c">Abartılı ölçek: sapmalar büyütülmüş, çap değil (1 µm ≈ ${U().f(k, k < 1 ? 2 : 1)} px). Taralı alan: malzeme.</text>`;
+    return o + '</svg>';
+  }
+  function gecmeGorsel(cap, rd, rm, dAd, mAd, durum) {
+    // durum: 'gevsek' (en büyük delik + en küçük mil), 'orta', 'siki' (en küçük delik + en büyük mil)
+    const W = 560, H = 340, cx = 165, cy = 160, R0 = 100;
+    const maks = Math.max(Math.abs(rd.ust), Math.abs(rd.alt), Math.abs(rm.ust), Math.abs(rm.alt));
+    const k = olcekK(cap, maks);
+    const dv = durum === 'gevsek' ? rd.ust : durum === 'siki' ? rd.alt : (rd.ust + rd.alt) / 2;
+    const mv = durum === 'gevsek' ? rm.alt : durum === 'siki' ? rm.ust : (rm.ust + rm.alt) / 2;
+    const rD = R0 + dv * k, rM = R0 + mv * k;
+    const fark = dv - mv; // + boşluk, − sıkılık (µm, çapta)
+    let o = `<svg class="cizim tolgor" viewBox="0 0 ${W} ${H}" role="img" aria-label="Geçme ${dAd}/${mAd} abartılı kesit">
+      <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" fill="#fff" stroke="#c9cec7"/>
+      <defs><pattern id="tgTar2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#9aa39e"/></pattern>
+      <pattern id="tgTar3" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#c98a5e"/></pattern></defs>
+      <rect x="${cx - 145}" y="${cy - 145}" width="290" height="290" fill="url(#tgTar2)" stroke="#1d2326" stroke-width="1.5"/>
+      <circle cx="${cx}" cy="${cy}" r="${rD}" fill="#fff" stroke="${DELIK_RENK}" stroke-width="2.2"/>`;
+    if (fark >= 0) o += `<circle cx="${cx}" cy="${cy}" r="${rD}" fill="${BOS_RENK}" fill-opacity=".28"/>`;
+    o += `<circle cx="${cx}" cy="${cy}" r="${rM}" fill="#fbe7da" stroke="${MIL_RENK}" stroke-width="2.2"/><circle cx="${cx}" cy="${cy}" r="${rM}" fill="url(#tgTar3)"/>`;
+    if (fark < 0) o += `<circle cx="${cx}" cy="${cy}" r="${(rM + rD) / 2}" fill="none" stroke="${SIKI_RENK}" stroke-opacity=".6" stroke-width="${Math.max(2, rM - rD)}"/>`;
+    o += `<circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="#1d2326" stroke-width="1.2" stroke-dasharray="9 4"/>`;
+    o += `<path d="M${cx - 155} ${cy} H${cx + 155} M${cx} ${cy - 155} V${cy + 155}" stroke="#7d8b8f" stroke-width=".7" stroke-dasharray="10 3 2 3"/>`;
+    // büyüteç: radyal aralık oku (sağ tarafta)
+    if (Math.abs(rD - rM) >= 3) o += `<path d="M${cx + Math.min(rD, rM)} ${cy - 18} H${cx + Math.max(rD, rM)}" stroke="${fark >= 0 ? BOS_RENK : SIKI_RENK}" stroke-width="2"/>`;
+    const lx = 335;
+    const t = (y, a, b, renk) => `<text x="${lx}" y="${y}" font-size="12.5" font-weight="700" fill="${renk || '#1d2326'}">${a}</text><text x="${lx}" y="${y + 15}" font-size="11.5" fill="#5d676c">${b}</text>`;
+    const f3 = v => U().f(cap + v / 1000, 3);
+    o += t(52, `Delik ${dAd}: Ø${f3(dv)}`, durum === 'gevsek' ? 'en büyük delik' : durum === 'siki' ? 'en küçük delik' : 'ortalama delik', DELIK_RENK);
+    o += t(92, `Mil ${mAd}: Ø${f3(mv)}`, durum === 'gevsek' ? 'en küçük mil' : durum === 'siki' ? 'en büyük mil' : 'ortalama mil', MIL_RENK);
+    o += t(140, fark >= 0 ? `Boşluk: ${U().f(fark / 1000, 3)} mm` : `Sıkılık: ${U().f(-fark / 1000, 3)} mm`, fark >= 0 ? 'çapta (yarıçapta yarısı)' : 'mil, deliğe zorla girer', fark >= 0 ? BOS_RENK : SIKI_RENK);
+    o += `<text x="${lx}" y="190" font-size="11.5" fill="#5d676c">${fark >= 0 ? 'Mavi halka: aradaki boşluk.' : 'Kırmızı halka: çakışan malzeme.'}</text>`;
+    o += `<text x="12" y="${H - 10}" font-size="10.5" fill="#5d676c">Abartılı ölçek: 1 µm ≈ ${U().f(k, k < 1 ? 2 : 1)} px. Kesikli daire: nominal Ø${U().f(cap, cap % 1 ? 2 : 0)}.</text>`;
+    return o + '</svg>';
+  }
+
   // ---------- Arayüz ----------
   const mm = v => U().f(v / 1000, 3);
   const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + U().f(Math.abs(v) / 1000, 3);
@@ -198,8 +301,8 @@
       <details class="mt"><summary>Başka bir harf / kalite seç</summary>
         <div class="row4 mt">
           <label>Tolerans harfi<select data-sel="tHarf">${harfler.map(h => `<option value="${h}" ${h === s.tHarf ? 'selected' : ''}>${h}</option>`).join('')}</select></label>
-          <label>Kalite (IT)<select data-sel="tKalite">${KALITE.map(k => `<option value="${k}" ${String(k) === String(s.tKalite) ? 'selected' : ''}>${k}</option>`).join('')}</select></label>
-          <div class="small" style="grid-column: span 2">Harf: tolerans bölgesinin <b>yeri</b>. Sayı: tolerans bölgesinin <b>genişliği</b>. ${delik ? 'H deliğin alt sınırı tam nominaldir.' : 'h milin üst sınırı tam nominaldir.'}</div>
+          <label>Kalite (IT)<select data-sel="tKalite">${KALITE.map(k => `<option value="${k}" ${String(k) === String(s.tKalite) ? 'selected' : ''}>IT${k}${k <= 4 ? ' – mastar, ölçü aleti' : k <= 7 ? ' – hassas' : k <= 11 ? ' – genel işleme' : ' – kaba / ham'}</option>`).join('')}</select></label>
+          <div class="small" style="grid-column: span 2">Harf: tolerans bölgesinin <b>yeri</b> (A…ZC, a…zc – ISO 286’nın tüm harfleri). Sayı: bölgenin <b>genişliği</b> (IT1…IT18). ${delik ? 'H deliğin alt sınırı tam nominaldir.' : 'h milin üst sınırı tam nominaldir.'}</div>
         </div>
       </details>
     </div><div id="tolSonuc" class="sonuc"></div>`;
@@ -214,6 +317,7 @@
     const sinif = harf + k;
     const cap = +s.tCap;
     const isl = islemIcin(k);
+    const refSinif = (harf === 'H' || harf === 'h') ? null : (delik ? 'H' : 'h') + k;
     const tum = (delik ? ['H6', 'H7', 'H8', 'H9', 'H11', 'G7', 'F8', 'E9', 'JS7', 'K7', 'M7', 'N7', 'P7', 'S7'] : ['h6', 'h7', 'h9', 'h11', 'g6', 'f7', 'e8', 'd9', 'js6', 'k6', 'm6', 'n6', 'p6', 'r6', 's6'])
       .map(c => { const m = c.match(/^([A-Za-z]+)(\d+)$/); const x = sapma(cap, m[1], +m[2]); return { c, ...x }; }).filter(x => !x.hata);
     const not = `Ø${U().f(cap, cap % 1 ? 2 : 0)} ${sinif} (${sg(r.ust)} / ${sg(r.alt)})`;
@@ -226,15 +330,22 @@
         <div><b>${U().f(cap + r.ust / 1000, 3)}</b><span>en büyük ölçü</span></div>
         <div><b>${U().f(cap + r.alt / 1000, 3)}</b><span>en küçük ölçü</span></div>
       </div>
+      <div class="mt">${tekGorsel(cap, sinif, r, delik, refSinif ? { ad: refSinif, ...sapma(cap, delik ? 'H' : 'h', k) } : null)}</div>
+      <div class="kv mt">
+        <div><b>${delik ? 'Tampon mastar' : 'Halka / çatal mastar'}</b><span>kontrol aleti</span></div>
+        <div style="background:var(--ok-soft)"><b>Geçer: Ø${U().f(cap + (delik ? r.alt : r.ust) / 1000, 3)}</b><span>${delik ? 'en küçük delik – mastar girmeli' : 'en büyük mil – mastar geçmeli'}</span></div>
+        <div style="background:var(--bad-soft)"><b>Geçmez: Ø${U().f(cap + (delik ? r.ust : r.alt) / 1000, 3)}</b><span>${delik ? 'en büyük delik – mastar girmemeli' : 'en küçük mil – mastar geçmemeli'}</span></div>
+      </div>
       <div class="rule-govde mt" style="padding-left:0">
-        <div>${parcaSvg(cap, sinif, r.ust, r.alt, delik)}${zonSvg([{ ad: sinif, ust: r.ust, alt: r.alt, renk: delik ? '#9fd3b0' : '#f0b48f' }], 'Tolerans bölgesi')}</div>
+        <div>${parcaSvg(cap, sinif, r.ust, r.alt, delik)}${zonSvg([{ ad: sinif, ust: r.ust, alt: r.alt, renk: delik ? '#9fd3b0' : '#f0b48f' }, ...(refSinif ? [{ ad: refSinif, ust: sapma(cap, delik ? 'H' : 'h', k).ust, alt: sapma(cap, delik ? 'H' : 'h', k).alt, renk: '#d5dad6' }] : [])], 'Tolerans bölgesi')}</div>
         <div>
           <p><b>Nasıl üretilir?</b> IT${k} tipik olarak: ${isl.length ? esc(isl.join(', ')) : 'özel yöntem'}.</p>
           <p class="small">Ölçü aralığı: ${ARALIK_AD[ind(cap)]} mm. Değerler ISO 286-1 temel sapma ve IT tablolarından hesaplanır.</p>
           <p class="small mt"><b>Teknik resimde yazılışı:</b></p>
           <pre class="notbox kisa" id="tolNot">${esc(not)}</pre>
           <button class="primary mt" data-kopya="tolNot">Kopyala</button>
-          ${refs([['iso286', 'IT değerleri ve temel sapmalar.'], ['roymech286', 'Örnek hesap: Ø40 H7 = +25/0, g6 = −9/−25, 300 K7 = +16/−36.']])}
+          <p class="small mt">Mastar kuralı (Taylor ilkesi): “geçer” taraf malzemenin en çok olduğu ölçü, “geçmez” taraf malzemenin en az olduğu ölçüdür. Mastarın kendi imalat toleransı ayrıca vardır.</p>
+          ${refs([['iso286', 'IT değerleri ve temel sapmalar.'], ['roymech286', 'Örnek hesap: Ø40 H7 = +25/0, g6 = −9/−25, 300 K7 = +16/−36.'], ['roymechSapma', 'Temel sapma tabloları a…zc, ince ölçü aralıkları.']])}
         </div>
       </div></div>
       <div class="card"><h3>Ø${U().f(cap, cap % 1 ? 2 : 0)} için sık kullanılan ${delik ? 'delik' : 'mil'} toleransları</h3>
@@ -278,6 +389,8 @@
         <div><b>${sg(rm.ust)} / ${sg(rm.alt)}</b><span>mil ${mh}${M.k}</span></div>
       </div>
       ${bilinen ? `<p class="mt"><b>${esc(bilinen.ad)}:</b> ${esc(bilinen.ne)}</p>` : ''}
+      <div class="mt"><div class="seg small" data-bind="gDurum"><button data-v="gevsek">En gevşek durum</button><button data-v="orta">Ortalama</button><button data-v="siki">En sıkı durum</button></div></div>
+      <div class="mt">${gecmeGorsel(+s.gCap, rd, rm, dh + D.k, mh + M.k, s.gDurum || 'orta')}</div>
       <div class="rule-govde mt" style="padding-left:0">${zonSvg([{ ad: 'Delik ' + dh + D.k, ust: rd.ust, alt: rd.alt, renk: '#9fd3b0' }, { ad: 'Mil ' + mh + M.k, ust: rm.ust, alt: rm.alt, renk: '#f0b48f' }], 'Geçme')}
         <div class="small"><p>Delik bölgesi mil bölgesinin tamamen üstündeyse <b>boşluklu</b>, tamamen altındaysa <b>sıkı</b>, örtüşüyorsa <b>geçiş</b> geçmesidir.</p>
           <p><b>Teknik resimde:</b> deliğe <code>Ø${U().f(+s.gCap, 0)} ${dh}${D.k}</code>, mile <code>Ø${U().f(+s.gCap, 0)} ${mh}${M.k}</code>; montaj resminde <code>Ø${U().f(+s.gCap, 0)} ${dh}${D.k}/${mh}${M.k}</code>.</p>
@@ -356,14 +469,14 @@
     const { $, S, syncControls } = U(); const s = S();
     const sek = s.tSekme || 'delikmil';
     const sonuc = () => sek === 'resim' ? g.TRESIM.sonuc(s) : sek === 'delikmil' ? delikMilSonuc(s) : sek === 'gecme' ? gecmeSonuc(s) : sek === 'genel' ? genelSonuc(s) : '';
-    if (!yap && $('#modulAlan .tmodul') && $('#tolSonuc')) { $('#tolSonuc').innerHTML = sonuc(); return; }
+    if (!yap && $('#modulAlan .tmodul') && $('#tolSonuc')) { $('#tolSonuc').innerHTML = sonuc(); syncControls(); return; }
     $('#modulAlan').innerHTML = `<div class="tmodul">
       <div class="modbaslik"><button class="ghost" data-modul-git="ana">← Ana menü</button><h2>Geometrik toleranslandırma <span class="gelis">(geliştirme aşamasında)</span></h2></div>
       <div class="seg wrap" data-bind="tSekme"><button data-v="delikmil">Delik / mil toleransı</button><button data-v="gecme">Geçme hesabı</button><button data-v="resim">Örnek teknik resim (GD&amp;T)</button><button data-v="genel">Genel toleranslar (ince / orta / kaba)</button><button data-v="islem">İşleme yöntemi ve IT</button><button data-v="sembol">GD&amp;T sembolleri</button><button data-v="egitim">📘 Eğitim</button></div>
       <div class="mt">${sek === 'egitim' ? g.EGITIM.html('tolerans') : sek === 'resim' ? g.TRESIM.girdi(s) : sek === 'delikmil' ? delikMilGirdi(s) : sek === 'gecme' ? gecmeGirdi(s) : sek === 'genel' ? genelGirdi(s) : sek === 'islem' ? islemSekme() : sembolSekme()}</div>
     </div>`;
     syncControls();
-    const el = $('#tolSonuc'); if (el) el.innerHTML = sonuc();
+    const el = $('#tolSonuc'); if (el) { el.innerHTML = sonuc(); syncControls(); }
   }
 
   // Etkileşimler
