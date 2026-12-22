@@ -53,6 +53,10 @@ Kolay moddaki **"İkisi de var – uyuyor mu?"** seçeneğine O-ring kalınlığ
 - **İşleme yöntemi ve IT** – hangi işlemle hangi kaliteye ulaşılır
 - **GD&T sembolleri** – ISO 1101 sembolleri ve anlamları
 
+## v2.7.1
+
+- Delik, mil ve geçme görselleri artık varsayılan olarak **kesit görünüş** (eksenden kesilmiş, yandan): taralı malzeme, renkli tolerans şeridi, en küçük / en büyük çap okları; geçmede mil deliğe takılı, boşluk mavi, sıkılık kırmızı şerit. “Uçtan görünüş” düğmesiyle eski dairesel görünüme geçilebilir.
+
 ## v2.7 – Delik / mil toleransı genişletildi ve görselleştirildi
 
 - **ISO 286’nın tamamı:** tüm harfler (delik A…ZC, mil a…zc, j5–j7 dahil) ve IT1–IT18 kaliteleri, 0–500 mm; mil temel sapmaları ince ölçü aralıklarıyla (RoyMech tablosu), delikler ISO 286-1 kurallarıyla (EI = −es, ES = −ei + Δ). Örnek doğrulamalar: Ø40 H7 +25/0, G7 +34/+9, g6 −9/−25, u6 +86/+70, U7 −61/−86; 300 K7 +16/−36.
